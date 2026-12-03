@@ -31,6 +31,7 @@ public class ClosetNavigationBootstrap implements ApplicationRunner {
         seed(directory, "closet-security-audit", "安全审计", "/closet/security-audit", "closet-security-audit", "ri/shield-check-line", 28, "closet:security:read");
         seed(directory, "closet-ops", "运行监控", "/closet/ops", "closet-ops", "ri/pulse-line", 30, "closet:ops:read");
         NavigationMenu models = seed(directory, "closet-models", "模型调配", "/closet/models", "closet-models", "ri/robot-2-line", 0, "closet:models:read");
+        seed(directory, "closet-eta", "等待时间", "/closet/eta", "closet-eta", "ri/timer-line", 1, "closet:models:read");
         models.reorder(0);
         if ("ri/settings-3-line".equals(models.getIcon())) {
             models.update(models.getParentId(), models.getTitle(), models.getRoutePath(), models.getComponentKey(),

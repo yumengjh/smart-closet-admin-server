@@ -36,13 +36,14 @@ class ClosetDisabledTest {
             "PATCH, /users/alice/profile", "DELETE, /users/alice/sessions/0123456789abcdef",
             "GET, /users/alice/login-lock", "DELETE, /users/alice/login-lock", "GET, /users/alice/events",
             "GET, /registration", "PUT, /registration", "GET, /invites", "POST, /invites",
+            "GET, /eta", "PUT, /eta/RENDER_OOTD/STANDARD", "POST, /eta/recompute",
             "GET, /invites/invite-12", "PATCH, /invites/invite-12", "DELETE, /invites/invite-12", "GET, /account-events"})
     void disabledAccountRoutesDoNotExistEvenWithAllTheirPermissions(String method, String path) throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         mvc.perform(request(HttpMethod.valueOf(method), "/api/v1/closet" + path)
                         .with(jwt().authorities(() -> "closet:showcase:read", () -> "closet:showcase:write", () -> "closet:showcase:publish",
                                 () -> "closet:user:read", () -> "closet:user:write",
-                                () -> "closet:registration:read", () -> "closet:registration:write"))
+                                () -> "closet:registration:read", () -> "closet:registration:write", () -> "closet:models:read", () -> "closet:models:write"))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isNotFound());
     }

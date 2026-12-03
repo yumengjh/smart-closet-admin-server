@@ -1,11 +1,11 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: 0e92299f3a7fbeac8ae614845e1f2d83ac5043ce
-# source-sha256: 098756a0812e04543f99d9658caf3a605c1c9fb095f7e53c22e6c13ff41a06ce
+# source-commit: efb8a86518cd91264edfa37e097605f57ac773f3
+# source-sha256: 702896dd5ed0381af1615c5507ea49fad297ff9e68df264d2f98d98136c35960
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
   title: Smart Closet Management API
-  version: 1.14.0
+  version: 1.15.0
   description: |
     鱼搭中立管理接口。默认关闭（`closet.management.enabled=false`），开启后供任意宿主平台以服务身份调用。
     设计说明见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md`；1.1（运维、KPI、大屏与数据出口、模板审核）见
@@ -17,7 +17,7 @@ info:
     `docs/design/2026-11-23-用户反馈：匿名提交与后台处理设计.md`。1.9.1 只修正说明（issue #290）：数仓 `garment_created` 只含已拥有衣物，
     衣物新增类指标不含种草，注册模式可由 `PUT /registration` 覆盖，`Wardrobe` 补齐 `styles`、`genderFits`。1.10（issue #296）用户列表与详情
     增加 `emailBound` 与打码的 `emailMasked`，不返回邮箱全文，见 `docs/design/2026-11-24-邮件模块：邮箱注册、找回密码与监控告警设计.md`。1.11 补齐运维与内容：`/ops/status` 增加 `database`，
-    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
+    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
 
     认证：每个请求都必须携带 HMAC 签名头（见 `components.securitySchemes.closetHmac`）。
     时间字段均为 Unix 毫秒，字段名以 `AtMs` 结尾；日期参数为 `YYYY-MM-DD`，按 Asia/Shanghai 解释，`to` 含当天。
@@ -56,6 +56,8 @@ tags:
     description: 整套穿搭样本（原图审核完成即删除；不进大屏与数仓）
   - name: billing
     description: 收费：运行时开关、档位与点数价格、上游成本、利润报表、兑换码批次、用户权益与点数。用户只以 userKey 出现；不提供退款、重试或支付密钥接口
+  - name: eta
+    description: 等待时间预估（做张图与镜头试穿启动；样本不含用户与内容，不进大屏与数仓）
   - name: style-terms
     description: 助手学到的风格词审核（不含用户名，只给提出人数）
 paths:
@@ -1021,6 +1023,87 @@ paths:
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+  /eta:
+    get:
+      tags: [eta]
+      operationId: listWaitEstimates
+      description: 每种耗时操作 × 档位一项：生效秒数、内置默认、模式、手动值、上次计算结果，以及最近 14 天样本数与失败数。只读设置，不做统计。
+      responses:
+        '200':
+          description: 等待时间设置
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/WaitEstimateSetting' } }
+        '401': { $ref: '#/components/responses/Problem' }
+  /eta/{kind}/{tier}:
+    put:
+      tags: [eta]
+      operationId: updateWaitEstimate
+      description: 切换手动或计算模式；手动模式须带 `manualSeconds`（3～1800）。切回计算模式时手动值保留供下次使用。
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [RENDER_OOTD, RENDER_BASELINE, CREATION, REALTIME_START] } }
+        - { name: tier, in: path, required: true, schema: { type: string, enum: [STANDARD, PREMIUM] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mode]
+              properties:
+                mode: { type: string, enum: [COMPUTED, MANUAL] }
+                manualSeconds: { type: [integer, 'null'], minimum: 3, maximum: 1800 }
+      responses:
+        '200':
+          description: 修改后的设置
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WaitEstimateSetting' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /eta/recompute:
+    post:
+      tags: [eta]
+      operationId: recomputeWaitEstimates
+      description: 只在调用时统计：最近 14 天成功样本去掉最高、最低各 5% 后取中位数与 P80；样本少于 5 条的保留上次结果并标 `insufficient`。请求体可省略，`kind`、`tier` 只算对应项。
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                kind: { type: [string, 'null'], enum: [RENDER_OOTD, RENDER_BASELINE, CREATION, REALTIME_START, null] }
+                tier: { type: [string, 'null'], enum: [STANDARD, PREMIUM, null] }
+      responses:
+        '200':
+          description: 每项的计算结果
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [kind, tier, samples, insufficient]
+                      properties:
+                        kind: { type: string }
+                        tier: { type: string, enum: [STANDARD, PREMIUM] }
+                        samples: { type: integer }
+                        seconds: { type: [integer, 'null'] }
+                        p80Seconds: { type: [integer, 'null'] }
+                        insufficient: { type: boolean }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
   /registration:
     get:
       tags: [registration]
@@ -4259,6 +4342,22 @@ components:
         locked: { type: boolean }
         recentFailures: { type: integer, description: '15 分钟内失败次数' }
         retryAfterSeconds: { type: integer, description: '锁定剩余秒数，未锁定为 0' }
+    WaitEstimateSetting:
+      type: object
+      required: [kind, tier, mode, effectiveSeconds, defaultSeconds, recentSamples, recentFailures]
+      properties:
+        kind: { type: string, enum: [RENDER_OOTD, RENDER_BASELINE, CREATION, REALTIME_START], description: '上身图、形象图、创作效果、镜头试穿启动（点开始到看到画面）' }
+        tier: { type: string, enum: [STANDARD, PREMIUM] }
+        mode: { type: string, enum: [COMPUTED, MANUAL] }
+        effectiveSeconds: { type: integer, description: '用户端倒数用的秒数：手动值，否则计算值，否则内置默认' }
+        defaultSeconds: { type: integer }
+        manualSeconds: { type: [integer, 'null'] }
+        computedSeconds: { type: [integer, 'null'], description: '上次计算的中位数' }
+        computedP80Seconds: { type: [integer, 'null'] }
+        sampleCount: { type: [integer, 'null'], description: '上次计算用到的样本数' }
+        computedAtMs: { type: [integer, 'null'], format: int64 }
+        recentSamples: { type: integer, description: '最近 14 天样本数（含失败与取消）' }
+        recentFailures: { type: integer }
     RegistrationState:
       type: object
       required: [mode, configuredMode, overridden, activeInviteCount]
