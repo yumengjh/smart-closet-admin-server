@@ -88,6 +88,10 @@ class ClosetIntegrationApiTest {
                 .findFirst().orElseThrow().getPermissions()).extracting(permission -> permission.getCode())
                 .contains("closet:user:read", "closet:user:write", "closet:user:reset-password",
                         "closet:quota:write", "closet:insights:read");
+        var eta = menus.findByCode("closet-eta").orElseThrow();
+        assertThat(eta.getRoutePath()).isEqualTo("/closet/eta");
+        assertThat(eta.getComponentKey()).isEqualTo("closet-eta");
+        assertThat(eta.getRequiredPermission()).isEqualTo("closet:models:read");
     }
 
     @Test void requiresAuthenticationAndTheRoutePermission() throws Exception {
@@ -770,6 +774,10 @@ class ClosetIntegrationApiTest {
     }
     static java.util.stream.Stream<AccountRoute> accountRoutes() {
         return java.util.stream.Stream.of(
+                new AccountRoute(HttpMethod.GET, "/eta", "closet:models:read", null, "{\"items\":[]}", 200, null),
+                new AccountRoute(HttpMethod.PUT, "/eta/RENDER_OOTD/STANDARD", "closet:models:write", "{\"mode\":\"MANUAL\",\"manualSeconds\":42}", "{\"kind\":\"RENDER_OOTD\"}", 200, "CLOSET_ETA_UPDATE"),
+                new AccountRoute(HttpMethod.POST, "/eta/recompute", "closet:models:write", null, "{\"items\":[]}", 200, "CLOSET_ETA_RECOMPUTE"),
+                new AccountRoute(HttpMethod.POST, "/eta/recompute", "closet:models:write", "{\"kind\":\"REALTIME_START\",\"tier\":\"PREMIUM\"}", "{\"items\":[]}", 200, "CLOSET_ETA_RECOMPUTE"),
                 new AccountRoute(HttpMethod.PATCH, "/users/alice/profile", "closet:user:write", "{\"displayName\":\"\"}", "{\"username\":\"alice\",\"displayName\":null}", 200, "CLOSET_USER_PROFILE_UPDATED"),
                 new AccountRoute(HttpMethod.DELETE, "/users/alice/sessions/0123456789abcdef", "closet:user:write", null, null, 204, "CLOSET_USER_SESSION_REVOKED"),
                 new AccountRoute(HttpMethod.GET, "/users/alice/login-lock", "closet:user:read", null, "{\"locked\":true,\"recentFailures\":5,\"retryAfterSeconds\":812}", 200, null),
