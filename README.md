@@ -1,10 +1,27 @@
 # 鱼搭管理平台 · 后端
 
-鱼搭（数字衣柜）独立管理平台的后端：Java 21 / Spring Boot 4.1，账号、RBAC、审计与服务治理自带，并通过 HMAC-SHA256 签名的中立管理接口（`/api/manage/v1`）接入鱼搭业务服务，不改动鱼搭本体。前端见 [smart-closet-admin](https://github.com/yumengjh/smart-closet-admin)。
+本仓库是鱼搭的**独立管理后端**，使用 Java 21 和 Spring Boot 4.1。管理前端用 Vue 3 和 Element Plus，通过 `/api/v1` 登录并访问管理功能。管理后端校验权限后，以 HMAC-SHA256 签名调用业务后端的 `/api/manage/v1`，集成默认关闭。鱼搭用户端使用 Vue 3 和 Ant Design Vue，直接访问业务后端，LangGraph 助手运行时随业务后端部署。
 
-- **鱼搭集成默认关闭**：设置 `APP_CLOSET_ENABLED=true`，并让 `APP_CLOSET_BASE_URL`、`APP_CLOSET_SECRET` 与鱼搭的 `CLOSET_MANAGEMENT_ENABLED` 配置对应；接口说明见 [鱼搭集成](docs/api/closet-integration.md)。
-- **能做什么**：业务账号控制（资料、会话、登录锁定、额度）、注册模式与邀请码、衣柜洞察、业务大屏数据、运行监控、数据导出、模板审核；平台自身的用户、角色权限、菜单、运行配置、IP 规则、审计日志。
-- **启动**：下文“SQLite 本地启动”，端口由 `.env` 的 `SERVER_PORT` 决定（示例 8080；前端开发代理默认指向 8081，需保持一致）；部署见 [部署文档](docs/operations/deployment.md) 与 [Semaphore 部署](docs/operations/semaphore-deploy.md)。
+## 管理能力
+
+| 模块 | 能力 |
+| --- | --- |
+| 用户与邀请 | 查询业务用户、设备会话、安全事件与次数。按权限管理账号状态、注册模式、邀请码与账户限制 |
+| 模型调配 | 配置服务商、模型池和档位，查看健康、调用账本、尝试链、余额快照与告警 |
+| 衣物与动作 | 管理预设衣物、精选整套、动作预设、动作敏感词及检查设置 |
+| 收费与反馈 | 管理收费开关、点数、权益、商品和兑换码，跟进反馈并回复附带账号的反馈 |
+| 运行监控 | 只读查询业务健康、构建版本、队列、任务、数据库和告警状态 |
+| 安全审计 | 按权限查询账号、越权、管理操作及模型调用事件，可核验账号事件和管理操作的每日摘要链 |
+| 大屏与数仓 | 提供汇总指标和去标识数据，涉及用户时只用 `userKey`，专用审计明细仅供授权角色使用 |
+
+## 对接鱼搭
+
+| 服务 | 配置 |
+| --- | --- |
+| 鱼搭业务后端 | `CLOSET_MANAGEMENT_ENABLED=true`、`CLOSET_MANAGEMENT_KEY_ID`、`CLOSET_MANAGEMENT_SECRET` |
+| 管理后端 | `APP_CLOSET_ENABLED=true`、`APP_CLOSET_BASE_URL`（业务后端内网地址）、`APP_CLOSET_KEY_ID`、`APP_CLOSET_SECRET` |
+
+两端 Key ID 和共享密钥须分别一致。共享密钥至少 32 个 UTF-8 字节，签名包含时间戳与 nonce。浏览器只与管理后端建立会话，共享密钥仅由两个后端持有。联调时业务后端可用 `8080`，管理后端在 `.env` 设置 `SERVER_PORT=8081`，与管理前端默认代理一致。 [鱼搭集成](docs/api/closet-integration.md) · [管理接口契约](https://github.com/yumengjh/smart-closet-server-review/blob/main/docs/reference/management-api.yaml)
 
 | 相关仓库 | 内容 |
 |---|---|
@@ -12,21 +29,7 @@
 | [smart-closet](https://github.com/yumengjh/smart-closet) · [smart-closet-server-review](https://github.com/yumengjh/smart-closet-server-review) | 鱼搭用户端、后端评审裁剪副本（管理接口契约 `docs/reference/management-api.yaml`） |
 | [smart-closet-mp](https://github.com/yumengjh/smart-closet-mp) · [yuda-website](https://github.com/yumengjh/yuda-website) · [smart-closet-promo](https://github.com/yumengjh/smart-closet-promo) | 小程序、官网、演示视频 |
 
-本项目由 Spring Boot 后端启动模板演进而来，下面保留模板的工程说明。
-
----
-
-# Spring Boot 后端启动模板
-
-一个面向真实 REST API 项目的 Java 21 / Spring Boot 4.1 模板。它采用模块化单体结构，提供 SQLite 本地开发、PostgreSQL 部署、Liquibase、JWT、Refresh Token、RBAC、运行时服务配置、容器化与 CI 基础。
-
-这不是完整 SaaS，也不包含前端；目标是以后新项目可以直接从这里开始。
-
-## 适用边界
-
-适合需要账号体系、管理端权限、审计与基础服务治理的中小型 REST API，或者作为 Spring Boot 业务项目的统一工程起点。它优先保持模块化单体和清晰事务边界，不默认引入 Redis、消息队列、Kubernetes、完整链路追踪等只有在特定部署规模下才成立的设施。
-
-如果项目只是几个无状态公开接口，这个模板可能偏重；如果已经确定要独立拆分多个服务，则应复用其中的安全和 API 契约，而不是把整个单体原样复制多份。
+管理后端基于 Spring Boot 后端启动模板演进。平台自身的认证、RBAC 和审计使用本服务数据库，鱼搭业务数据经签名接口读取或管理。
 
 ## 环境要求
 
@@ -101,7 +104,7 @@ APP_RESPONSE_SERVER=nginx
 新建本地数据库默认不允许跨域来源，也不开启 SQL Console。需要连接相邻前端时，在第一次创建数据库前设置：
 
 ```bash
-APP_SECURITY_CORS_ALLOWED_ORIGINS=http://localhost:5173
+APP_SECURITY_CORS_ALLOWED_ORIGINS=http://localhost:8849
 ```
 
 已有数据库通过 `security.cors.allowed-origins` 运行时配置修改，不会被环境变量覆盖。仅在明确需要本地 SQL 调试时设置 `APP_SQL_CONSOLE_ENABLED=true`；该能力还会校验 `local` Profile 和 `system:sql:execute` 权限，关闭时执行接口返回 404。
@@ -113,7 +116,7 @@ APP_SECURITY_CORS_ALLOWED_ORIGINS=http://localhost:5173
 - 后端托管头像：Lorelei 默认头像、随机候选预览/确认、JPEG/PNG/WebP 上传、管理员重置、公开不透明媒体 URL 和内置故障回退
 - 数据库 RBAC：初始角色/权限、角色与权限目录 CRUD、用户角色分配、角色权限分配
 - 运行时服务治理：动态 CORS、接口禁用、全局/端点/控制面限流、结构化 CIDR IP 规则、自动临时封禁、登录防爆破、请求日志开关、注册开关、DiceBear/本地存储组件探测及审计查询
-- 可选的鱼搭管理集成：HMAC-SHA256 签名客户端、完整账号控制（昵称、设备会话、登录锁定、账号事件）、注册模式与邀请码、额度调整、衣柜洞察、RBAC 权限与动态导航，默认关闭
+- 鱼搭业务网关提供签名转发、权限与动态导航，默认关闭。范围见[管理能力](#管理能力)
 - 统一错误响应、Trace ID、可配置 `Powered-By`/`Server` 响应标识、字符化启动摘要、SQLite/PostgreSQL Liquibase 迁移
 - Docker、Compose、GitHub Actions 基础文件
 
@@ -153,13 +156,11 @@ JPA 默认关闭 Open Session in View。DTO 需要关联集合时由应用服务
 - [RBAC 权限](docs/api/rbac.md)
 - [运行时服务配置](docs/operations/runtime-settings.md)
 - [IP 访问控制与自动安全防护](docs/operations/ip-security-protection.md)
-- [公告示例模块](docs/api/announcements.md)
-- [项目目标与进度](docs/PROJECT_STATUS.md)
 - [部署说明](docs/operations/deployment.md)
 
 ## 接口测试页
 
-管理后台位于相邻的 `springboot-admin` 项目：它通过 Vite 代理调用本服务，并使用 HttpOnly Refresh Cookie 实现登录、记住我、注册、自动刷新与退出。根目录的 `api-test.html` 用于其它 API 的手动调试；认证验证请使用管理后台，Refresh Token 不再暴露给浏览器 JavaScript。
+管理前端位于相邻的 `smart-closet-admin`，开发时经 Vite 代理访问本服务，使用 HttpOnly Refresh Cookie。根目录的 `api-test.html` 可用于接口调试。登录、记住我、自动刷新和退出可在管理前端核验。
 
 配置受信任来源后，跨域预检支持 `GET`、`POST`、`PUT`、`PATCH`、`DELETE` 和 `OPTIONS`；因此用户状态更新、角色分配和角色权限更新都可以直接在测试页执行。生产环境必须使用明确来源，`postgres` Profile 会拒绝通配来源和不安全的 Refresh Cookie 配置。
 
@@ -176,7 +177,7 @@ JPA 默认关闭 Open Session in View。DTO 需要关联集合时由应用服务
 | 运行状态检查 | `/api/v1/system/runtime-checks` |
 | 系统审计 | `/api/v1/system/audit-events` |
 | 公告示例 | `/api/v1/announcements` |
-| 鱼搭账号、注册邀请与洞察（可选） | `/api/v1/closet/users/**`、`/api/v1/closet/registration`、`/api/v1/closet/invites/**`、`/api/v1/closet/account-events`、`/api/v1/closet/insights/**` |
+| 鱼搭集成（可选） | `/api/v1/closet/**`，按各模块权限签名转发到 `/api/manage/v1`。 [路由与权限](docs/api/closet-integration.md) |
 | 健康检查 | `/actuator/health` |
 | OpenAPI | `/v3/api-docs`、`/swagger-ui/index.html` |
 
@@ -217,27 +218,6 @@ JPA 默认关闭 Open Session in View。DTO 需要关联集合时由应用服务
 ./mvnw -Drevision=1.2.3 verify
 ```
 
-推送 `v1.2.3` Tag 会同时触发同版本 JAR 和容器镜像工作流。镜像在 GitHub
-Actions 中构建、扫描，通过后推送同一份归档；一般不在开发机本地构建应用镜像。
-完整流程见[部署说明](docs/operations/deployment.md)，每次提交的变更复盘见
-[复盘索引](docs/retrospectives/README.md)。
+## 发布
 
-## 从模板开始新项目
-
-建议在第一次业务提交前完成：
-
-1. 修改 Maven `groupId`、`artifactId`、项目名称和 Java 根包名；
-2. 修改 OpenAPI 标题、Compose 服务名、镜像名及文档中的示例；
-3. 决定保留或删除公告等示例业务模块；
-4. 生成生产 RSA 密钥并放入部署平台的 Secret，不放入仓库；
-5. 设置明确的前端 CORS 来源和可信代理范围；
-6. 用空 SQLite 和空 PostgreSQL 各执行一次迁移与核心烟测。
-
-代码约束、模块扩展步骤和文档同步规则见 [AGENT.md](AGENT.md)。
-
-## 当前重要限制
-
-- `local` Profile 可临时生成 JWT 密钥方便开发；`postgres` Profile 必须配置一对 RSA 私钥/公钥（`APP_JWT_*_PEM` 或 `APP_JWT_*_PATH`）。用户状态、密码、角色或权限变化会递增 `token_version`，旧 Access Token 会立即被拒绝。
-- Refresh Cookie 在 `postgres` Profile 默认启用 `Secure`；只有健康端点公开，`info`、`metrics` 等其余 Actuator 端点需要 `system:config:read`。
-- 结构化 IP 规则和自动封禁结果会持久化，但限流、自动封禁触发计数和防爆破计数仍是有界的单实例内存状态；多实例部署时应将计数器替换为 Redis 等共享实现。仅来自 `APP_SECURITY_TRUSTED_PROXIES` 的代理才会读取 `X-Forwarded-For`。
-- 不包含 MySQL、SQL Server、Redis、邮件验证、OAuth、MFA 和前端。
+GitHub Actions 执行日常检查。生产发版部署由 Semaphore 处理，匹配的版本标签触发检查、镜像发布与部署。GitHub Actions 中仍保留标签触发的 JAR 和镜像工作流，生产部署以 Semaphore 流程为准。 [Semaphore 发版部署](docs/operations/semaphore-deploy.md) · [环境与容器说明](docs/operations/deployment.md)
