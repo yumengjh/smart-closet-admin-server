@@ -1,6 +1,6 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: 503d7424fed8bc382154b8ceb70fd139ecbef3d4
-# source-sha256: d129ef91e1d03d500ab8b98545f71bf646af19935e1d8198f0baf52d06e733c5
+# source-commit: 3ee0472a8acfdc63d26a824a092b26e6478a1ffe
+# source-sha256: b168c8de0dcfbd2a53096b7f848b890eef406ac5cf3186120cf176286102fa05
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
@@ -2806,7 +2806,7 @@ paths:
     get:
       tags: ["announcements"]
       operationId: listAnnouncementSlots
-      description: The six slots with their switch, item limit, default frequency, note and the number of live announcements placed there.
+      description: The three slots (TOP_BAR, LOGIN, INBOX) with their switch, item limit, default frequency, note and the number of live announcements placed there.
       responses:
         '200': {"description": "Success", "content": {"application/json": {"schema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementSlot"}}}}}}}
         '401': {"$ref": "#/components/responses/Problem"}
@@ -2814,7 +2814,7 @@ paths:
     put:
       tags: ["announcements"]
       operationId: putAnnouncementSlot
-      description: Optimistic lock on revision (409 ANNOUNCEMENT_SLOT_CONFLICT). maxItems is 1 to 3 for TOP_BAR, TODAY_BANNER and TRY_BANNER, fixed 1 for POPUP and LOGIN, fixed 0 (unlimited) for INBOX; for those three any other value than the stored one answers 400 ANNOUNCEMENT_INVALID. Recorded as ANNOUNCEMENT_SLOT.
+      description: Optimistic lock on revision (409 ANNOUNCEMENT_SLOT_CONFLICT). maxItems is 1 to 3 for TOP_BAR, fixed 1 for LOGIN, fixed 0 (unlimited) for INBOX; for those two any other value than the stored one answers 400 ANNOUNCEMENT_INVALID. Recorded as ANNOUNCEMENT_SLOT.
       parameters:
         - {"name": "slot", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/AnnouncementSlotKey"}}
       requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementSlotChange"}}}}
@@ -5228,7 +5228,7 @@ components:
       additionalProperties: false
     AnnouncementState: {"type": "string", "enum": ["DRAFT", "TESTING", "SCHEDULED", "LIVE", "ENDED", "WITHDRAWN"]}
     AnnouncementLevel: {"type": "string", "enum": ["INFO", "FEATURE", "EVENT", "IMPORTANT"]}
-    AnnouncementSlotKey: {"type": "string", "enum": ["POPUP", "TOP_BAR", "TODAY_BANNER", "TRY_BANNER", "LOGIN", "INBOX"]}
+    AnnouncementSlotKey: {"type": "string", "enum": ["TOP_BAR", "LOGIN", "INBOX"]}
     AnnouncementFrequency: {"type": "string", "enum": ["ONCE", "DAILY", "EVERY_OPEN", "UNTIL_CLOSED"]}
     AnnouncementAction:
       type: "object"
