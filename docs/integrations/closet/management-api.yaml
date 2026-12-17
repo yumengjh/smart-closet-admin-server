@@ -1,11 +1,11 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: ce8241d672cf7d677825ebc71701d3cb55da5c09
-# source-sha256: 67c49f07c21c613682e67aa15a30c8f29a09ef83854e1e868f128e4e7409f2c8
+# source-commit: ef56d5afd85493717b2cfc4369f0fdf89ae0e227
+# source-sha256: 35589a5e8c35259350da6921b398714dc10a4be2c1e7eb95eaa61f9eb3ca1e44
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
   title: Smart Closet Management API
-  version: 1.17.0
+  version: 1.18.0
   description: |
     鱼搭中立管理接口。默认关闭（`closet.management.enabled=false`），开启后供任意宿主平台以服务身份调用。
     设计说明见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md`；1.1（运维、KPI、大屏与数据出口、模板审核）见
@@ -5600,10 +5600,31 @@ components:
     GuestStatsImages:
       type: "object"
       properties: {"images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}}
+    GuestSummaryGarment:
+      type: "object"
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "role": {"type": ["string", "null"]}, "category": {"type": ["string", "null"]}, "color": {"type": ["string", "null"]}, "styles": {"type": "array", "items": {"type": "string"}}, "seasons": {"type": "array", "items": {"type": "string"}}, "thumbUrl": {"type": "string"}, "imageUrl": {"type": "string"}}
+    GuestSummaryOutfit:
+      type: "object"
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "garmentIds": {"type": "array", "items": {"type": "string"}}}
+    GuestSummaryToday:
+      type: "object"
+      properties: {"id": {"type": "string"}, "garmentIds": {"type": "array", "items": {"type": "string"}}, "highlights": {"type": "array", "items": {"type": "string"}}}
+    GuestSummaryPicture:
+      type: "object"
+      description: "A try-on picture (name = the outfit it was made for, outfitId), a person picture (name) or a creation (effect)."
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "outfitId": {"type": ["string", "null"]}, "effect": {"type": ["string", "null"]}, "thumbUrl": {"type": "string"}, "imageUrl": {"type": "string"}}
+    GuestVariantSummary:
+      type: "object"
+      properties: {"garments": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryGarment"}}, "outfits": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryOutfit"}}, "today": {"type": "object", "description": "Keyed by occasion (DAILY, COMMUTE, DATE, TRAVEL, SPORT).", "additionalProperties": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryToday"}}}, "renders": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}, "models": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}, "creations": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}}
+    GuestPreviewSummary:
+      type: "object"
+      description: "Names and small pictures of what the draft would publish; the published file itself has the shape of the formal endpoints and is not returned here."
+      properties: {"version": {"type": "string"}, "season": {"type": "string"}, "variants": {"type": "object", "description": "Keyed by FEMALE, MALE, DEFAULT; only bound variants appear.", "additionalProperties": {"$ref": "#/components/schemas/GuestVariantSummary"}}}
+      required: ["version", "season", "variants"]
     GuestPreview:
       type: "object"
-      properties: {"draftId": {"type": "string"}, "snapshot": {"type": "object", "description": "Same shape as the public snapshot; picture addresses point at the preview media route."}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}, "stats": {"$ref": "#/components/schemas/GuestStatsImages"}}
-      required: ["draftId", "snapshot", "checks", "stats"]
+      properties: {"draftId": {"type": "string"}, "summary": {"$ref": "#/components/schemas/GuestPreviewSummary"}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}, "stats": {"$ref": "#/components/schemas/GuestStatsImages"}}
+      required: ["draftId", "summary", "checks", "stats"]
     GuestPublished:
       type: "object"
       properties: {"version": {"type": "string"}, "publishedAtMs": {"type": "integer", "format": "int64"}, "images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}}
