@@ -1,11 +1,11 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: efb8a86518cd91264edfa37e097605f57ac773f3
-# source-sha256: 702896dd5ed0381af1615c5507ea49fad297ff9e68df264d2f98d98136c35960
+# source-commit: 3ee0472a8acfdc63d26a824a092b26e6478a1ffe
+# source-sha256: b168c8de0dcfbd2a53096b7f848b890eef406ac5cf3186120cf176286102fa05
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
   title: Smart Closet Management API
-  version: 1.15.0
+  version: 1.16.0
   description: |
     鱼搭中立管理接口。默认关闭（`closet.management.enabled=false`），开启后供任意宿主平台以服务身份调用。
     设计说明见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md`；1.1（运维、KPI、大屏与数据出口、模板审核）见
@@ -17,7 +17,7 @@ info:
     `docs/design/2026-11-23-用户反馈：匿名提交与后台处理设计.md`。1.9.1 只修正说明（issue #290）：数仓 `garment_created` 只含已拥有衣物，
     衣物新增类指标不含种草，注册模式可由 `PUT /registration` 覆盖，`Wardrobe` 补齐 `styles`、`genderFits`。1.10（issue #296）用户列表与详情
     增加 `emailBound` 与打码的 `emailMasked`，不返回邮箱全文，见 `docs/design/2026-11-24-邮件模块：邮箱注册、找回密码与监控告警设计.md`。1.11 补齐运维与内容：`/ops/status` 增加 `database`，
-    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
+    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.16（issue #321）新增公告 `/announcements`：草稿、测试名单、发布、撤下、配图、统计与位置管理，见 `docs/design/2026-12-17-公告：投放位置、曝光与阅读统计设计.md` 第八节。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
 
     认证：每个请求都必须携带 HMAC 签名头（见 `components.securitySchemes.closetHmac`）。
     时间字段均为 Unix 毫秒，字段名以 `AtMs` 结尾；日期参数为 `YYYY-MM-DD`，按 Asia/Shanghai 解释，`to` 含当天。
@@ -36,6 +36,8 @@ tags:
     description: 镜头试穿精选整套与分类（只由管理员维护，不进推荐、件数、大屏与数仓）
   - name: poses
     description: 预设动作与动作敏感检查开关（用户端、管理端各三个）
+  - name: announcements
+    description: In-app announcements (slots, audience, schedule, impressions and reads; counts only, no user identity)
   - name: feedback
     description: 用户反馈（附带账号的才返回用户名与 userKey；不进大屏与数仓）
   - name: users
@@ -2775,6 +2777,187 @@ paths:
         '401': {"$ref": "#/components/responses/Problem"}
         '404': {"$ref": "#/components/responses/Problem"}
 
+  /announcements:
+    get:
+      tags: ["announcements"]
+      operationId: listAnnouncements
+      description: Newest update first. state is the computed state (DRAFT, TESTING, SCHEDULED, LIVE, ENDED, WITHDRAWN); counts follow every filter except state. Items carry no body and the head counts of the current content version (people from the receipts, rates 0 to 1 or null).
+      parameters:
+        - {"name": "state", "in": "query", "schema": {"$ref": "#/components/schemas/AnnouncementState"}}
+        - {"name": "level", "in": "query", "schema": {"$ref": "#/components/schemas/AnnouncementLevel"}}
+        - {"name": "slot", "in": "query", "schema": {"$ref": "#/components/schemas/AnnouncementSlotKey"}}
+        - {"name": "q", "in": "query", "schema": {"type": "string", "maxLength": 100}}
+        - {"$ref": "#/components/parameters/Page"}
+        - {"$ref": "#/components/parameters/Size"}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementPage"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+    post:
+      tags: ["announcements"]
+      operationId: createAnnouncement
+      description: Creates a DRAFT. Absent fields take defaults (INFO, closable, weight 0, one week from now, INBOX only). 400 ANNOUNCEMENT_INVALID or ANNOUNCEMENT_AUDIENCE_INVALID. The signed X-Operator name is stored as created_by and updated_by. Recorded as ANNOUNCEMENT_CREATE (level and slot keys only).
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementCreate"}}}}
+      responses:
+        '201': {"description": "Created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /announcements/slots:
+    get:
+      tags: ["announcements"]
+      operationId: listAnnouncementSlots
+      description: The three slots (TOP_BAR, LOGIN, INBOX) with their switch, item limit, default frequency, note and the number of live announcements placed there.
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"type": "object", "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementSlot"}}}}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /announcements/slots/{slot}:
+    put:
+      tags: ["announcements"]
+      operationId: putAnnouncementSlot
+      description: Optimistic lock on revision (409 ANNOUNCEMENT_SLOT_CONFLICT). maxItems is 1 to 3 for TOP_BAR, fixed 1 for LOGIN, fixed 0 (unlimited) for INBOX; for those two any other value than the stored one answers 400 ANNOUNCEMENT_INVALID. Recorded as ANNOUNCEMENT_SLOT.
+      parameters:
+        - {"name": "slot", "in": "path", "required": true, "schema": {"$ref": "#/components/schemas/AnnouncementSlotKey"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementSlotChange"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementSlot"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/audience-count:
+    post:
+      tags: ["announcements"]
+      operationId: countAnnouncementAudience
+      description: Enabled accounts the audience would reach, as a number only. Fewer than 20 answers accounts null and capped true. PLATFORM and MIN_WEB_VERSION cannot be predicted and are ignored (approximate true). The tester list is ignored.
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementAudienceCountRequest"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementAudienceCount"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}:
+    get:
+      tags: ["announcements"]
+      operationId: getAnnouncement
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+    patch:
+      tags: ["announcements"]
+      operationId: patchAnnouncement
+      description: Absent fields stay; an empty summary or body clears it; an action with empty text and url clears the button. revision must match (409 ANNOUNCEMENT_REVISION_CONFLICT). A published announcement can be edited; bumpContentVersion true raises the content version so reads, dismissals and once-only records no longer apply. Recorded as ANNOUNCEMENT_EDIT with field names only.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementPatch"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+    delete:
+      tags: ["announcements"]
+      operationId: deleteAnnouncement
+      description: Deletes for good together with its receipts and statistics (use withdraw normally). Recorded as ANNOUNCEMENT_DELETE.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '204': {"description": "No Content"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/test:
+    post:
+      tags: ["announcements"]
+      operationId: testAnnouncement
+      description: Moves a DRAFT, TESTING or WITHDRAWN announcement to TESTING, visible only to audience.testers and never counted. An empty tester list answers 400 ANNOUNCEMENT_TESTERS_REQUIRED; a published one answers 409 ANNOUNCEMENT_STATE_INVALID. Recorded as ANNOUNCEMENT_TEST.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementRevision"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/publish:
+    post:
+      tags: ["announcements"]
+      operationId: publishAnnouncement
+      description: Publishes for real. Needs a future end time, at least one placement and valid fields (400 ANNOUNCEMENT_INVALID with detail). Receipts made while testing are dropped. Recorded as ANNOUNCEMENT_PUBLISH.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementRevision"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/withdraw:
+    post:
+      tags: ["announcements"]
+      operationId: withdrawAnnouncement
+      description: Takes a testing or published announcement down at once from every slot; it can be published again. removeFromInbox true also removes it from the users' announcement list. Recorded as ANNOUNCEMENT_WITHDRAW.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementWithdraw"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/image:
+    get:
+      tags: ["announcements"]
+      operationId: getAnnouncementImage
+      description: The picture (webp), drafts included, for the management preview. 404 ANNOUNCEMENT_IMAGE_NOT_FOUND without one.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '200': {"description": "Image bytes", "content": {"image/webp": {"schema": {"type": "string", "format": "binary"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+    put:
+      tags: ["announcements"]
+      operationId: putAnnouncementImage
+      description: Raw bytes with Content-Type image/jpeg, image/png or image/webp, at most 2 MB. Metadata is dropped, the long side is cut to 1280 and a 480 thumbnail is made, both webp. Recorded as ANNOUNCEMENT_IMAGE.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}, "image/png": {"schema": {"type": "string", "format": "binary"}}, "image/webp": {"schema": {"type": "string", "format": "binary"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+        '413': {"$ref": "#/components/responses/Problem"}
+    delete:
+      tags: ["announcements"]
+      operationId: deleteAnnouncementImage
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Announcement"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /announcements/{id}/stats:
+    get:
+      tags: ["announcements"]
+      operationId: getAnnouncementStats
+      description: Totals, daily, per slot and per platform numbers of one content version (default the current one) between from and to (YYYY-MM-DD, Asia/Shanghai, at most 366 days; default start of the announcement to today). People come from the receipts (one account once, counted rows only, whole version); slot people are the per day per slot sums. Anonymous login-page numbers are counts only. No user identity anywhere.
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+        - {"name": "contentVersion", "in": "query", "schema": {"type": "integer", "minimum": 1}}
+        - {"$ref": "#/components/parameters/From"}
+        - {"$ref": "#/components/parameters/To"}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AnnouncementStats"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+
   /models:
     get:
       tags: [models]
@@ -5043,6 +5226,195 @@ components:
         revision: {"type": "integer", "format": "int64"}
       required: ["anonymousEnabled", "revision"]
       additionalProperties: false
+    AnnouncementState: {"type": "string", "enum": ["DRAFT", "TESTING", "SCHEDULED", "LIVE", "ENDED", "WITHDRAWN"]}
+    AnnouncementLevel: {"type": "string", "enum": ["INFO", "FEATURE", "EVENT", "IMPORTANT"]}
+    AnnouncementSlotKey: {"type": "string", "enum": ["TOP_BAR", "LOGIN", "INBOX"]}
+    AnnouncementFrequency: {"type": "string", "enum": ["ONCE", "DAILY", "EVERY_OPEN", "UNTIL_CLOSED"]}
+    AnnouncementAction:
+      type: "object"
+      properties:
+        text: {"type": "string", "maxLength": 8}
+        url: {"type": "string", "maxLength": 400, "description": "A site path matching ^/[A-Za-z0-9/_\\-?=&.]{0,199}$ (not starting with //) or an https URL"}
+      additionalProperties: false
+    AnnouncementPlacement:
+      type: "object"
+      properties:
+        slot: {"$ref": "#/components/schemas/AnnouncementSlotKey"}
+        frequency: {"type": ["string", "null"], "enum": ["ONCE", "DAILY", "EVERY_OPEN", "UNTIL_CLOSED", null], "description": "null takes the slot default; ignored for INBOX"}
+      required: ["slot"]
+      additionalProperties: false
+    AnnouncementAudience:
+      type: "object"
+      description: "Versioned list of conditions that must all hold, plus testers. Condition types: SIGNED_IN {value}, REGISTERED_DAYS {min?, max?}, PLATFORM {in}, MIN_WEB_VERSION {value}, ENTITLED {value}. An unknown type answers 400 ANNOUNCEMENT_AUDIENCE_INVALID on save and never matches on read."
+      properties:
+        v: {"type": "integer", "enum": [1]}
+        all: {"type": "array", "maxItems": 10, "items": {"type": "object", "required": ["type"], "properties": {"type": {"type": "string", "enum": ["SIGNED_IN", "REGISTERED_DAYS", "PLATFORM", "MIN_WEB_VERSION", "ENTITLED"]}}}}
+        testers: {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "User names; visible to the platform like feedback user names"}
+      additionalProperties: false
+    Announcement:
+      type: "object"
+      properties:
+        id: {"type": "string", "format": "uuid"}
+        revision: {"type": "integer", "format": "int64"}
+        contentVersion: {"type": "integer"}
+        title: {"type": "string", "maxLength": 30}
+        summary: {"type": ["string", "null"], "maxLength": 60}
+        body: {"type": ["string", "null"], "maxLength": 2000}
+        level: {"$ref": "#/components/schemas/AnnouncementLevel"}
+        hasImage: {"type": "boolean"}
+        action: {"oneOf": [{"$ref": "#/components/schemas/AnnouncementAction"}, {"type": "null"}]}
+        closable: {"type": "boolean"}
+        weight: {"type": "integer", "minimum": 0, "maximum": 100}
+        startsAtMs: {"type": "integer", "format": "int64"}
+        endsAtMs: {"type": "integer", "format": "int64"}
+        publishState: {"type": "string", "enum": ["DRAFT", "TESTING", "PUBLISHED", "WITHDRAWN"]}
+        state: {"$ref": "#/components/schemas/AnnouncementState"}
+        hideInInbox: {"type": "boolean"}
+        placements: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementPlacement"}}
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+        createdBy: {"type": ["string", "null"]}
+        updatedBy: {"type": ["string", "null"]}
+        createdAtMs: {"type": "integer", "format": "int64"}
+        updatedAtMs: {"type": "integer", "format": "int64"}
+        publishedAtMs: {"type": ["integer", "null"], "format": "int64"}
+      required: ["id", "revision", "contentVersion", "title", "level", "hasImage", "closable", "weight", "startsAtMs", "endsAtMs", "publishState", "state", "hideInInbox", "placements", "audience", "createdAtMs", "updatedAtMs"]
+    AnnouncementStatsQuick:
+      type: "object"
+      properties:
+        impressionUsers: {"type": "integer", "format": "int64"}
+        readUsers: {"type": "integer", "format": "int64"}
+        clickUsers: {"type": "integer", "format": "int64"}
+        readRate: {"type": ["number", "null"]}
+        clickRate: {"type": ["number", "null"]}
+      required: ["impressionUsers", "readUsers", "clickUsers", "readRate", "clickRate"]
+    AnnouncementItem:
+      type: "object"
+      description: An announcement without body, plus stats of its current content version.
+      allOf:
+        - {"$ref": "#/components/schemas/Announcement"}
+        - {"type": "object", "properties": {"stats": {"$ref": "#/components/schemas/AnnouncementStatsQuick"}}, "required": ["stats"]}
+    AnnouncementPage:
+      type: "object"
+      properties:
+        items: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementItem"}}
+        page: {"type": "integer"}
+        size: {"type": "integer"}
+        total: {"type": "integer", "format": "int64"}
+        counts: {"type": "object", "additionalProperties": {"type": "integer", "format": "int64"}, "description": "Keyed by the six states"}
+      required: ["items", "page", "size", "total", "counts"]
+    AnnouncementCreate:
+      type: "object"
+      properties:
+        title: {"type": "string", "minLength": 1, "maxLength": 30}
+        summary: {"type": "string", "maxLength": 60}
+        body: {"type": "string", "maxLength": 2000}
+        level: {"$ref": "#/components/schemas/AnnouncementLevel"}
+        action: {"$ref": "#/components/schemas/AnnouncementAction"}
+        closable: {"type": "boolean"}
+        weight: {"type": "integer", "minimum": 0, "maximum": 100}
+        startsAtMs: {"type": "integer", "format": "int64"}
+        endsAtMs: {"type": "integer", "format": "int64", "description": "At most 90 days after startsAtMs"}
+        placements: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementPlacement"}}
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+      required: ["title"]
+      additionalProperties: false
+    AnnouncementPatch:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+        title: {"type": "string", "minLength": 1, "maxLength": 30}
+        summary: {"type": "string", "maxLength": 60}
+        body: {"type": "string", "maxLength": 2000}
+        level: {"$ref": "#/components/schemas/AnnouncementLevel"}
+        action: {"$ref": "#/components/schemas/AnnouncementAction"}
+        closable: {"type": "boolean"}
+        weight: {"type": "integer", "minimum": 0, "maximum": 100}
+        startsAtMs: {"type": "integer", "format": "int64"}
+        endsAtMs: {"type": "integer", "format": "int64"}
+        placements: {"type": "array", "items": {"$ref": "#/components/schemas/AnnouncementPlacement"}}
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+        bumpContentVersion: {"type": "boolean"}
+      required: ["revision"]
+      additionalProperties: false
+    AnnouncementRevision:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+      required: ["revision"]
+      additionalProperties: false
+    AnnouncementWithdraw:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+        removeFromInbox: {"type": "boolean"}
+      required: ["revision"]
+      additionalProperties: false
+    AnnouncementAudienceCountRequest:
+      type: "object"
+      properties:
+        audience: {"$ref": "#/components/schemas/AnnouncementAudience"}
+      required: ["audience"]
+      additionalProperties: false
+    AnnouncementAudienceCount:
+      type: "object"
+      properties:
+        accounts: {"type": ["integer", "null"], "format": "int64"}
+        approximate: {"type": "boolean"}
+        capped: {"type": "boolean"}
+      required: ["accounts", "approximate", "capped"]
+    AnnouncementSlot:
+      type: "object"
+      properties:
+        slot: {"$ref": "#/components/schemas/AnnouncementSlotKey"}
+        enabled: {"type": "boolean"}
+        maxItems: {"type": "integer"}
+        defaultFrequency: {"$ref": "#/components/schemas/AnnouncementFrequency"}
+        note: {"type": ["string", "null"]}
+        revision: {"type": "integer", "format": "int64"}
+        updatedAtMs: {"type": "integer", "format": "int64"}
+        liveCount: {"type": "integer"}
+      required: ["slot", "enabled", "maxItems", "defaultFrequency", "revision", "updatedAtMs", "liveCount"]
+    AnnouncementSlotChange:
+      type: "object"
+      properties:
+        revision: {"type": "integer", "format": "int64"}
+        enabled: {"type": "boolean"}
+        maxItems: {"type": "integer"}
+        defaultFrequency: {"$ref": "#/components/schemas/AnnouncementFrequency"}
+        note: {"type": ["string", "null"], "maxLength": 400}
+      required: ["revision", "enabled", "maxItems", "defaultFrequency"]
+      additionalProperties: false
+    AnnouncementStats:
+      type: "object"
+      properties:
+        contentVersion: {"type": "integer"}
+        versions: {"type": "array", "items": {"type": "integer"}}
+        totals:
+          type: "object"
+          properties:
+            impressions: {"type": "integer", "format": "int64"}
+            impressionUsers: {"type": "integer", "format": "int64"}
+            reads: {"type": "integer", "format": "int64"}
+            readUsers: {"type": "integer", "format": "int64"}
+            clicks: {"type": "integer", "format": "int64"}
+            clickUsers: {"type": "integer", "format": "int64"}
+            dismisses: {"type": "integer", "format": "int64"}
+            dismissUsers: {"type": "integer", "format": "int64"}
+            readRate: {"type": ["number", "null"]}
+            clickRate: {"type": ["number", "null"]}
+            dismissRate: {"type": ["number", "null"]}
+            anonymousImpressions: {"type": "integer", "format": "int64"}
+            anonymousClicks: {"type": "integer", "format": "int64"}
+        daily:
+          type: "array"
+          items: {"type": "object", "properties": {"day": {"type": "string", "format": "date"}, "impressions": {"type": "integer", "format": "int64"}, "reads": {"type": "integer", "format": "int64"}, "clicks": {"type": "integer", "format": "int64"}, "dismisses": {"type": "integer", "format": "int64"}}}
+        slots:
+          type: "array"
+          items: {"type": "object", "properties": {"slot": {"$ref": "#/components/schemas/AnnouncementSlotKey"}, "impressions": {"type": "integer", "format": "int64"}, "impressionUsers": {"type": "integer", "format": "int64"}, "reads": {"type": "integer", "format": "int64"}, "clicks": {"type": "integer", "format": "int64"}, "dismisses": {"type": "integer", "format": "int64"}, "clickRate": {"type": ["number", "null"]}}}
+        platforms:
+          type: "array"
+          items: {"type": "object", "properties": {"platform": {"type": "string", "enum": ["MOBILE", "DESKTOP", "PWA", "APP", "UNKNOWN"]}, "impressions": {"type": "integer", "format": "int64"}}}
+      required: ["contentVersion", "versions", "totals", "daily", "slots", "platforms"]
     ModelProvider:
       type: object
       description: 服务商；不含密钥，只有打码提示
