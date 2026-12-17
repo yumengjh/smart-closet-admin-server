@@ -40,6 +40,11 @@ public class ClosetManagementClient {
     public JsonNode patch(String path, Object body) { return exchange(HttpMethod.PATCH, path, Map.of(), body); }
     public JsonNode put(String path, Object body) { return exchange(HttpMethod.PUT, path, Map.of(), body); }
 
+    /** Writes that also carry unsigned extra headers (for example the display name {@code X-Closet-Operator}). */
+    public JsonNode post(String path, Object body, Map<String, String> extra) { return exchange(HttpMethod.POST, path, Map.of(), body, null, extra); }
+    public JsonNode patch(String path, Object body, Map<String, String> extra) { return exchange(HttpMethod.PATCH, path, Map.of(), body, null, extra); }
+    public JsonNode put(String path, Object body, Map<String, String> extra) { return exchange(HttpMethod.PUT, path, Map.of(), body, null, extra); }
+
     public byte[] getBytes(String path, Map<String, ? extends List<String>> query) {
         URI uri = uri(path, query);
         try {
@@ -56,14 +61,22 @@ public class ClosetManagementClient {
     }
 
     public JsonNode putRaw(String path, byte[] bytes, MediaType contentType) {
-        return sendRaw(HttpMethod.PUT, path, bytes, contentType);
+        return sendRaw(HttpMethod.PUT, path, bytes, contentType, Map.of());
+    }
+
+    public JsonNode putRaw(String path, byte[] bytes, MediaType contentType, Map<String, String> extra) {
+        return sendRaw(HttpMethod.PUT, path, bytes, contentType, extra);
     }
 
     private JsonNode sendRaw(HttpMethod method, String path, byte[] bytes, MediaType contentType) {
+        return sendRaw(method, path, bytes, contentType, Map.of());
+    }
+
+    private JsonNode sendRaw(HttpMethod method, String path, byte[] bytes, MediaType contentType, Map<String, String> extra) {
         URI uri = uri(path, Map.of());
         try {
             return restClient().method(method).uri(uri)
-                    .headers(headers -> headers.addAll(headers(uri, method.name(), Map.of(), bytes)))
+                    .headers(headers -> { headers.addAll(headers(uri, method.name(), Map.of(), bytes)); extra.forEach(headers::set); })
                     .contentType(contentType).body(bytes).retrieve().body(JsonNode.class);
         } catch (RestClientResponseException exception) { throw translator.translate(exception); }
         catch (ResourceAccessException exception) { throw translator.translate(exception); }
@@ -78,11 +91,13 @@ public class ClosetManagementClient {
         catch (ResourceAccessException exception) { throw translator.translate(exception); }
     }
 
-    public JsonNode deleteWithResponse(String path) {
+    public JsonNode deleteWithResponse(String path) { return deleteWithResponse(path, Map.of()); }
+
+    public JsonNode deleteWithResponse(String path, Map<String, String> extra) {
         URI uri = uri(path, Map.of());
         try {
             return restClient().method(HttpMethod.DELETE).uri(uri)
-                    .headers(headers -> headers.addAll(headers(uri, "DELETE", Map.of(), new byte[0])))
+                    .headers(headers -> { headers.addAll(headers(uri, "DELETE", Map.of(), new byte[0])); extra.forEach(headers::set); })
                     .retrieve().body(JsonNode.class);
         } catch (RestClientResponseException exception) { throw translator.translate(exception); }
         catch (ResourceAccessException exception) { throw translator.translate(exception); }
@@ -93,6 +108,11 @@ public class ClosetManagementClient {
     }
 
     private JsonNode exchange(HttpMethod method, String path, Map<String, ? extends List<String>> query, Object body, String idempotencyKey) {
+        return exchange(method, path, query, body, idempotencyKey, Map.of());
+    }
+
+    private JsonNode exchange(HttpMethod method, String path, Map<String, ? extends List<String>> query, Object body, String idempotencyKey,
+                              Map<String, String> extra) {
         Map<String, ? extends List<String>> safeQuery = query == null ? Map.of() : query;
         URI uri = uri(path, safeQuery);
         byte[] bytes;
@@ -103,6 +123,7 @@ public class ClosetManagementClient {
                     .headers(headers -> {
                         headers.addAll(headers(uri, method.name(), safeQuery, bytes));
                         if (idempotencyKey != null) headers.set("Idempotency-Key", idempotencyKey);
+                        extra.forEach(headers::set);
                     });
             if (body != null) spec.contentType(MediaType.APPLICATION_JSON).body(bytes);
             return spec.retrieve().body(JsonNode.class);

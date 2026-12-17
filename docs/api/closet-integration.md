@@ -153,3 +153,22 @@ start 使用 UTF-8 secret 计算 HMAC-SHA256，签名采用 base64url 无填充�
 | `GET /feedback/settings`、`PUT /feedback/settings` | read / write | 是否允许未登录提交，PUT `{anonymousEnabled, revision}` |
 
 审计动作 `CLOSET_FEEDBACK_UPDATE`（详情只有改了哪些字段与新状态）、`CLOSET_FEEDBACK_DELETE`、`CLOSET_FEEDBACK_SETTINGS`，不记正文、回复、备注与联系方式；鱼搭同步记 `FEEDBACK_EDIT`、`FEEDBACK_DELETE`、`FEEDBACK_SETTINGS`。菜单 `closet-feedback`（组件键同名，权限 `closet:feedback:read`）。上游 `FEEDBACK_*` 错误：404 转 `NOT_FOUND`，409（版本冲突、不能回复）转 `CONFLICT` 并带鱼搭的中文说明，其余 4xx 转 `INVALID_PARAMETER`。
+
+## 公告管理（2026-12-17，鱼搭 #321）
+
+给鱼搭用户发公告：投放位置、受众、测试名单、曝光与阅读统计。本平台只做转发、权限与审计；上游路径 `/api/manage/v1/announcements*`，设计见鱼搭 `docs/design/2026-12-17-公告：投放位置、曝光与阅读统计设计.md`。
+
+| 路由（省略 `/api/v1/closet/announcements`） | 权限 | 说明 |
+| --- | --- | --- |
+| `GET ""` | `closet:announcement:read` | `page`（0 起）、`size`（1–100），筛选 `state`、`level`、`slot`、`q`（空值忽略，其他参数 400）；响应另带 `counts`（六种状态的数量，不受 state 筛选影响）；列表项带 `stats`，不含正文 |
+| `POST ""`、`PATCH /{id}` | `closet:announcement:write` | 公告可写字段 `title, summary, body, level, action, closable, weight, startsAtMs, endsAtMs, placements, audience`（只收这些字段，类型与长度做粗校验，业务规则以鱼搭为准）；PATCH 另带 `revision` 与 `bumpContentVersion`；创建返回 201 |
+| `POST /{id}/test` | write | `{revision}`，进入测试中，测试名单在 `audience.testers` |
+| `POST /{id}/publish`、`POST /{id}/withdraw`、`DELETE /{id}` | `closet:announcement:publish` | 发布、撤下（`{revision, removeFromInbox}`）、物理删除，单独授权 |
+| `GET /{id}`、`GET /{id}/image`、`GET /{id}/stats` | read | 完整公告、配图字节（草稿也可取）、统计（`contentVersion`、`from`、`to` 为 `YYYY-MM-DD`） |
+| `PUT /{id}/image`、`DELETE /{id}/image` | write | 原始字节上传（`image/jpeg|png|webp`，≤2MB），删除返回完整公告 |
+| `POST /audience-count` | read | `{audience}` → `{accounts, approximate, capped}`，不足 20 人时 `accounts:null, capped:true` |
+| `GET /slots`、`PUT /slots/{slot}` | read / write | 六个位置的设置；PUT `{revision, enabled, maxItems(1-3), defaultFrequency, note}` |
+
+写请求在鱼搭侧带请求头 `X-Closet-Operator`（当前管理员显示名，URL 编码，至多 40 字，没有显示名时用用户名），鱼搭写入 `created_by/updated_by`；该头不参与签名。审计动作 `CLOSET_ANNOUNCEMENT_CREATE/EDIT/TEST/PUBLISH/WITHDRAW/DELETE/IMAGE/SLOT`，详情只有改了哪些字段名、状态与 `removeFromInbox`，不记标题、摘要、正文、按钮文字与测试名单。菜单 `closet-announcements`（组件键同名，权限 `closet:announcement:read`）。上游 `ANNOUNCEMENT_*` 错误：404 转 `NOT_FOUND`，409（版本冲突、位置冲突）转 `CONFLICT`，其余 4xx 转 `INVALID_PARAMETER`，均带鱼搭的中文说明。受众里不认识的条件类型原样透传，由鱼搭决定是否拒收。
+
+契约快照与 `ClosetContractSnapshotTest` 的 `USED` 已登记这 15 个上游操作；鱼搭契约 1.16.0 合入后须运行 `scripts/sync-closet-contract.sh` 更新快照。
