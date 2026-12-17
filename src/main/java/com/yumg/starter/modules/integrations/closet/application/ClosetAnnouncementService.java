@@ -30,7 +30,7 @@ public class ClosetAnnouncementService {
     private static final Set<String> FILTERS = Set.of("state", "level", "slot", "q");
     private static final Set<String> STATES = Set.of("DRAFT", "TESTING", "SCHEDULED", "LIVE", "ENDED", "WITHDRAWN");
     private static final Set<String> LEVELS = Set.of("INFO", "FEATURE", "EVENT", "IMPORTANT");
-    private static final Set<String> SLOTS = Set.of("POPUP", "TOP_BAR", "TODAY_BANNER", "TRY_BANNER", "LOGIN", "INBOX");
+    private static final Set<String> SLOTS = Set.of("TOP_BAR", "LOGIN", "INBOX");
     private static final Set<String> TEXT_FIELDS = Set.of("title", "summary", "body", "level");
     private static final Set<String> FIELDS = Set.of("title", "summary", "body", "level", "action", "closable", "weight",
             "startsAtMs", "endsAtMs", "placements", "audience");

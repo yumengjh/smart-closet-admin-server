@@ -167,7 +167,7 @@ start 使用 UTF-8 secret 计算 HMAC-SHA256，签名采用 base64url 无填充�
 | `GET /{id}`、`GET /{id}/image`、`GET /{id}/stats` | read | 完整公告、配图字节（草稿也可取）、统计（`contentVersion`、`from`、`to` 为 `YYYY-MM-DD`） |
 | `PUT /{id}/image`、`DELETE /{id}/image` | write | 原始字节上传（`image/jpeg|png|webp`，≤2MB），删除返回完整公告 |
 | `POST /audience-count` | read | `{audience}` → `{accounts, approximate, capped}`，不足 20 人时 `accounts:null, capped:true` |
-| `GET /slots`、`PUT /slots/{slot}` | read / write | 六个位置的设置；PUT `{revision, enabled, maxItems(1-3), defaultFrequency, note}` |
+| `GET /slots`、`PUT /slots/{slot}` | read / write | 三个位置（TOP_BAR、LOGIN、INBOX）的设置；PUT `{revision, enabled, maxItems(1-3), defaultFrequency, note}` |
 
 操作人取已签名的 `X-Operator`（管理员用户名，与其他接口一致），鱼搭写入 `created_by/updated_by`；不再单独发送其他操作人头。
 

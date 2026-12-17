@@ -94,17 +94,17 @@ class ClosetAnnouncementApiTest {
         server.expect(requestTo(org.hamcrest.Matchers.containsString("/api/manage/v1/announcements?")))
                 .andExpect(request -> {
                     String query = request.getURI().getRawQuery();
-                    assertThat(query).contains("page=2", "size=10", "state=LIVE", "slot=POPUP", "q=").doesNotContain("level");
+                    assertThat(query).contains("page=2", "size=10", "state=LIVE", "slot=TOP_BAR", "q=").doesNotContain("level");
                     assertThat(request.getHeaders().getFirst("X-Closet-Signature")).isNotBlank();
                 })
                 .andRespond(withSuccess("{\"items\":[{\"id\":\"" + ID + "\",\"state\":\"LIVE\",\"stats\":{\"impressionUsers\":3,\"readRate\":null}}],"
                         + "\"total\":21,\"page\":2,\"size\":10,\"counts\":{\"DRAFT\":1,\"TESTING\":0,\"SCHEDULED\":2,\"LIVE\":5,\"ENDED\":3,\"WITHDRAWN\":0}}", MediaType.APPLICATION_JSON));
-        mvc.perform(get(ROOT + "?page=1&size=10&state=LIVE&slot=POPUP&level=&q=%E7%BB%B4%E6%8A%A4").with(jwtAs("closet:announcement:read")))
+        mvc.perform(get(ROOT + "?page=1&size=10&state=LIVE&slot=TOP_BAR&level=&q=%E7%BB%B4%E6%8A%A4").with(jwtAs("closet:announcement:read")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.page").value(1)).andExpect(jsonPath("$.data.totalElements").value(21))
                 .andExpect(jsonPath("$.data.totalPages").value(3)).andExpect(jsonPath("$.data.items[0].stats.impressionUsers").value(3))
                 .andExpect(jsonPath("$.data.counts.LIVE").value(5));
         server.verify();
-        for (String bad : java.util.List.of("?state=NOPE", "?slot=BOTTOM", "?username=a", "?size=101", "?page=-1"))
+        for (String bad : java.util.List.of("?state=NOPE", "?slot=BOTTOM", "?slot=POPUP", "?username=a", "?size=101", "?page=-1"))
             mvc.perform(get(ROOT + bad).with(jwtAs("closet:announcement:read"))).andExpect(status().isBadRequest());
     }
 
@@ -132,7 +132,8 @@ class ClosetAnnouncementApiTest {
                 .doesNotContain("今晚维护", "正文", "去看看", "alice"));
         for (String invalid : java.util.List.of("{}", "{\"title\":\"\u6807\",\"level\":\"LOUD\"}", "{\"title\":\"" + "x".repeat(101) + "\"}",
                 "{\"title\":\"a\",\"nope\":1}", "{\"title\":\"a\",\"placements\":[{\"slot\":\"BOTTOM\"}]}",
-                "{\"title\":\"a\",\"placements\":[{\"slot\":\"POPUP\"},{\"slot\":\"POPUP\"}]}", "{\"title\":\"a\",\"weight\":101}",
+                "{\"title\":\"a\",\"placements\":[{\"slot\":\"POPUP\"}]}", "{\"title\":\"a\",\"placements\":[{\"slot\":\"TODAY_BANNER\"}]}",
+                "{\"title\":\"a\",\"placements\":[{\"slot\":\"TOP_BAR\"},{\"slot\":\"TOP_BAR\"}]}", "{\"title\":\"a\",\"weight\":101}",
                 "{\"title\":\"a\",\"revision\":1}"))
             mvc.perform(post(ROOT).with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(invalid)).andExpect(status().isBadRequest());
         mvc.perform(patch(ROOT + "/" + ID).with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"a\"}"))
@@ -218,25 +219,27 @@ class ClosetAnnouncementApiTest {
         mvc.perform(get(ROOT + "/" + ID + "/stats?from=yesterday").with(jwtAs("closet:announcement:read"))).andExpect(status().isBadRequest());
         server.verify(); server.reset();
         server.expect(requestTo(UP + "/slots")).andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess("{\"items\":[{\"slot\":\"POPUP\",\"enabled\":true,\"maxItems\":1,\"liveCount\":2}]}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{\"items\":[{\"slot\":\"LOGIN\",\"enabled\":true,\"maxItems\":1,\"liveCount\":2}]}", MediaType.APPLICATION_JSON));
         mvc.perform(get(ROOT + "/slots").with(jwtAs("closet:announcement:read"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].liveCount").value(2));
         server.verify(); server.reset();
         String body = "{\"revision\":1,\"enabled\":false,\"maxItems\":2,\"defaultFrequency\":\"DAILY\",\"note\":\"备注\"}";
-        server.expect(requestTo(UP + "/slots/TODAY_BANNER")).andExpect(method(HttpMethod.PUT)).andExpect(content().json(body, true))
-                .andRespond(withSuccess("{\"slot\":\"TODAY_BANNER\",\"revision\":2}", MediaType.APPLICATION_JSON));
-        server.expect(requestTo(UP + "/slots/POPUP")).andExpect(method(HttpMethod.PUT))
+        server.expect(requestTo(UP + "/slots/TOP_BAR")).andExpect(method(HttpMethod.PUT)).andExpect(content().json(body, true))
+                .andRespond(withSuccess("{\"slot\":\"TOP_BAR\",\"revision\":2}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(UP + "/slots/LOGIN")).andExpect(method(HttpMethod.PUT))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                         .body("{\"code\":\"ANNOUNCEMENT_SLOT_CONFLICT\",\"detail\":\"位置设置已变化。\"}"));
-        mvc.perform(put(ROOT + "/slots/TODAY_BANNER").with(jwtAs("closet:announcement:read")).contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(put(ROOT + "/slots/TOP_BAR").with(jwtAs("closet:announcement:read")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isForbidden());
-        mvc.perform(put(ROOT + "/slots/TODAY_BANNER").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(put(ROOT + "/slots/TOP_BAR").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.revision").value(2));
-        mvc.perform(put(ROOT + "/slots/POPUP").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
+        mvc.perform(put(ROOT + "/slots/LOGIN").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.message").value("位置设置已变化。"));
         mvc.perform(put(ROOT + "/slots/BOTTOM").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isNotFound());
-        mvc.perform(put(ROOT + "/slots/POPUP").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put(ROOT + "/slots/POPUP").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNotFound());
+        mvc.perform(put(ROOT + "/slots/LOGIN").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"revision\":1,\"enabled\":true,\"maxItems\":101,\"defaultFrequency\":\"DAILY\"}")).andExpect(status().isBadRequest());
         server.verify();
         assertThat(announcementEvents()).extracting(AuditEvent::getAction).contains("CLOSET_ANNOUNCEMENT_SLOT");
