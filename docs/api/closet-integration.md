@@ -174,3 +174,22 @@ start 使用 UTF-8 secret 计算 HMAC-SHA256，签名采用 base64url 无填充�
 审计动作 `CLOSET_ANNOUNCEMENT_CREATE/EDIT/TEST/PUBLISH/WITHDRAW/DELETE/IMAGE/SLOT`，详情只有改了哪些字段名、状态与 `removeFromInbox`，不记标题、摘要、正文、按钮文字与测试名单。菜单 `closet-announcements`（组件键同名，权限 `closet:announcement:read`）。上游 `ANNOUNCEMENT_*` 错误：404 转 `NOT_FOUND`，409（版本冲突、位置冲突）转 `CONFLICT`，其余 4xx 转 `INVALID_PARAMETER`，均带鱼搭的中文说明。受众里不认识的条件类型原样透传，由鱼搭决定是否拒收。
 
 契约快照已同步鱼搭管理接口 1.16.0，`ClosetContractSnapshotTest` 的 `USED` 登记了这 15 个上游操作。
+
+## 游客体验管理（2026-12-17，鱼搭 #322）
+
+没登录的人打开鱼搭时看到的内容和规则：总开关与限流、展柜账号、预览与发布快照、访问统计、访问记录与封禁。本平台只做转发、权限与审计；上游路径 `/api/manage/v1/guest*`，设计见鱼搭 `docs/design/2026-12-17-游客体验：先逛再注册与展柜账号设计.md`。
+
+| 路由（省略 `/api/v1/closet/guest`） | 权限 | 说明 |
+| --- | --- | --- |
+| `GET /settings`、`PUT /settings` | read / write | 提交完整对象 `{enabledOverride, entries, limits, caps, rawRetentionDays, autoPublish}`，`enabledOverride` 为 null 表示恢复部署默认值；`enabled`、`deployDefault`、`clientIpSource` 只读，提交即 400；各数值范围在本平台先校验 |
+| `GET /showcases`、`PUT /showcases/{variant}/account`、`DELETE /showcases/{variant}/account` | read / write / write | 三个分套 `FEMALE/MALE/DEFAULT`；绑定带 `{username, password, rightsConfirmed}`，未勾选使用权声明直接 400；上游的 401“账号或密码不正确”转成 400，不会被当作网关故障 |
+| `POST /preview`、`GET /preview/{draftId}/media/{file}` | read | 预览草稿与预览图，响应一律 `Cache-Control: no-store` |
+| `POST /publish`、`POST /snapshots/{version}/activate` | `closet:guest:publish` | 发布与切回旧版本，单独授权；发布被 ERROR 检查拒绝时 409，每条检查转成 `violations[{field: code, message}]` |
+| `GET /snapshots` | read | 最多 3 个版本 |
+| `GET /stats/overview`、`/stats/trend`、`/stats/breakdown` | read | 日期 `yyyy-MM-dd`，`metric`、`dim` 在白名单内，`days` 1–180 |
+| `GET /visitors`、`GET /visitors/{visitorId}/events`、`GET /ips` | read | 含 IP 与浏览器信息，响应 `no-store`；页码沿用上游的 1 起，`size` 至多 200，筛选只有 `ip` |
+| `GET /blocks`、`POST /blocks`、`DELETE /blocks/{id}` | read / write / write | 新增 `{cidr, reason(1–200), expiresAtMs|null}`，创建返回 201 |
+
+审计动作 `CLOSET_GUEST_SETTINGS/BIND/UNBIND/PREVIEW/PUBLISH/ACTIVATE/BLOCK_ADD/BLOCK_DELETE`，详情只有分套、版本号、开关状态与错误码，不记密码、用户名、IP、网段与封禁原因。菜单 `closet-guest`（组件键同名，权限 `closet:guest:read`）。上游 `GUEST_*` 错误：401 转“账号或密码不正确”，404 转 `NOT_FOUND`，409 转 `CONFLICT`，429 转 `RATE_LIMITED`，其余 4xx 转 `INVALID_PARAMETER`，均带鱼搭的中文说明。
+
+契约快照与 `ClosetContractSnapshotTest` 的 `USED` 已登记这 19 个上游操作；鱼搭契约 1.17.0 合入后须运行 `scripts/sync-closet-contract.sh` 更新快照。
