@@ -3,7 +3,6 @@ package com.yumg.starter.modules.integrations.closet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -18,9 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.yumg.starter.entities.AuditEvent;
-import com.yumg.starter.entities.User;
-import com.yumg.starter.modules.auth.infrastructure.UserRepository;
-import com.yumg.starter.modules.integrations.closet.infrastructure.ClosetRequestSigner;
 import com.yumg.starter.modules.navigation.infrastructure.NavigationMenuRepository;
 import com.yumg.starter.modules.rbac.infrastructure.PermissionRepository;
 import com.yumg.starter.modules.rbac.infrastructure.RoleRepository;
@@ -69,11 +65,9 @@ class ClosetAnnouncementApiTest {
     @Autowired PermissionRepository permissions;
     @Autowired RoleRepository roles;
     @Autowired NavigationMenuRepository menus;
-    @Autowired UserRepository users;
     @Autowired @Qualifier("closetManagementRestClientBuilder") RestClient.Builder restClientBuilder;
     MockMvc mvc;
     MockRestServiceServer server;
-    String operatorHeader;
 
     @BeforeAll void bindMockServer() { server = MockRestServiceServer.bindTo(restClientBuilder).ignoreExpectOrder(true).build(); }
     @BeforeEach void setUp() {
@@ -81,8 +75,6 @@ class ClosetAnnouncementApiTest {
         String clientIp = "198.51.100." + clientSequence.incrementAndGet();
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity())
                 .defaultRequest(get("/").with(request -> { request.setRemoteAddr(clientIp); return request; })).build();
-        User admin = users.findByUsername("admin").orElseGet(() -> users.save(new User("admin", "公告运营 小鱼", "x")));
-        operatorHeader = ClosetRequestSigner.encodeComponent(admin.getDisplayName());
     }
 
     @Test void permissionsAndMenuAreSeededForSuperAdmin() {
@@ -116,20 +108,19 @@ class ClosetAnnouncementApiTest {
             mvc.perform(get(ROOT + bad).with(jwtAs("closet:announcement:read"))).andExpect(status().isBadRequest());
     }
 
-    @Test void createAndPatchCarryOperatorNameAndAuditWithoutText() throws Exception {
+    @Test void createAndPatchAreSignedWithTheOperatorAndAuditWithoutText() throws Exception {
         String create = "{\"title\":\"今晚维护\",\"body\":\"正文内容很长\",\"level\":\"IMPORTANT\",\"closable\":false,\"weight\":10,"
                 + "\"startsAtMs\":1,\"endsAtMs\":2,\"placements\":[{\"slot\":\"TOP_BAR\",\"frequency\":\"UNTIL_CLOSED\"},{\"slot\":\"INBOX\",\"frequency\":null}],"
                 + "\"action\":{\"text\":\"去看看\",\"url\":\"/try\"},\"audience\":{\"v\":1,\"all\":[{\"type\":\"REGISTERED_DAYS\",\"min\":0,\"max\":7}],\"testers\":[\"alice\"]}}";
         mvc.perform(post(ROOT).with(jwtAs("closet:announcement:read")).contentType(MediaType.APPLICATION_JSON).content(create)).andExpect(status().isForbidden());
         server.expect(requestTo(UP)).andExpect(method(HttpMethod.POST)).andExpect(content().json(create, true))
-                .andExpect(request -> assertThat(request.getHeaders().getFirst("X-Closet-Operator")).isEqualTo(operatorHeader))
+                .andExpect(request -> { assertThat(request.getHeaders().getFirst("X-Operator")).isEqualTo("admin"); assertThat(request.getHeaders().getFirst("X-Closet-Operator")).isNull(); })
                 .andRespond(withStatus(HttpStatus.CREATED).contentType(MediaType.APPLICATION_JSON).body("{\"id\":\"" + ID + "\",\"revision\":0,\"publishState\":\"DRAFT\"}"));
         mvc.perform(post(ROOT).with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(create))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.data.id").value(ID));
         server.verify(); server.reset();
         String patch = "{\"revision\":0,\"summary\":null,\"weight\":20,\"bumpContentVersion\":true}";
         server.expect(requestTo(UP + "/" + ID)).andExpect(method(HttpMethod.PATCH)).andExpect(content().json(patch, true))
-                .andExpect(header("X-Closet-Operator", operatorHeader))
                 .andRespond(withSuccess("{\"id\":\"" + ID + "\",\"revision\":1}", MediaType.APPLICATION_JSON));
         mvc.perform(patch(ROOT + "/" + ID).with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(patch))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.revision").value(1));
@@ -174,7 +165,6 @@ class ClosetAnnouncementApiTest {
                         .body("{\"code\":\"ANNOUNCEMENT_INVALID\",\"detail\":\"结束时间必填。\"}"));
         server.expect(requestTo(UP + "/" + ID + "/withdraw")).andExpect(method(HttpMethod.POST))
                 .andExpect(content().json("{\"revision\":4,\"removeFromInbox\":true}", true))
-                .andExpect(header("X-Closet-Operator", operatorHeader))
                 .andRespond(withSuccess("{\"id\":\"" + ID + "\",\"state\":\"WITHDRAWN\"}", MediaType.APPLICATION_JSON));
         server.expect(requestTo(UP + "/" + ID)).andExpect(method(HttpMethod.PATCH))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_PROBLEM_JSON)
@@ -200,7 +190,6 @@ class ClosetAnnouncementApiTest {
     @Test void imageUploadUsesRawBytesPreviewAndRemoval() throws Exception {
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0};
         server.expect(requestTo(UP + "/" + ID + "/image")).andExpect(method(HttpMethod.PUT)).andExpect(content().bytes(png))
-                .andExpect(header("X-Closet-Operator", operatorHeader))
                 .andRespond(withSuccess("{\"id\":\"" + ID + "\",\"hasImage\":true}", MediaType.APPLICATION_JSON));
         mvc.perform(request(HttpMethod.PUT, ROOT + "/" + ID + "/image").with(jwtAs("closet:announcement:write")).contentType(MediaType.IMAGE_PNG).content(png))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.hasImage").value(true));

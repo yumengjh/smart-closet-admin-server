@@ -1,10 +1,8 @@
 package com.yumg.starter.modules.integrations.closet.application;
 
 import com.yumg.starter.common.api.ApiException;
-import com.yumg.starter.modules.auth.infrastructure.UserRepository;
 import com.yumg.starter.modules.integrations.closet.api.dto.ClosetAnnouncementRequests;
 import com.yumg.starter.modules.integrations.closet.infrastructure.ClosetManagementClient;
-import com.yumg.starter.modules.integrations.closet.infrastructure.ClosetRequestSigner;
 import com.yumg.starter.modules.security.application.AuditService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -15,24 +13,20 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Relays Fish Closet announcements. Closet stores and validates them; this platform pages the list 0-based, adds the signed-in
- * administrator's display name as {@code X-Closet-Operator} on writes, and audits each change with ids, field names and states
- * only, never the title, summary, body, button text or tester names.
+ * Relays Fish Closet announcements. Closet stores and validates them; this platform pages the list 0-based (the operator is the
+ * signed {@code X-Operator} the client already sends) and audits each change with ids, field names and states only, never the
+ * title, summary, body, button text or tester names.
  */
 @Service
 @ConditionalOnProperty(prefix = "app.integrations.closet", name = "enabled", havingValue = "true")
 public class ClosetAnnouncementService {
     static final String BASE = "/announcements";
-    static final String OPERATOR_HEADER = "X-Closet-Operator";
     private static final Set<String> FILTERS = Set.of("state", "level", "slot", "q");
     private static final Set<String> STATES = Set.of("DRAFT", "TESTING", "SCHEDULED", "LIVE", "ENDED", "WITHDRAWN");
     private static final Set<String> LEVELS = Set.of("INFO", "FEATURE", "EVENT", "IMPORTANT");
@@ -45,9 +39,8 @@ public class ClosetAnnouncementService {
     private final ClosetManagementClient client;
     private final AuditService audit;
     private final ObjectMapper mapper;
-    private final UserRepository users;
-    public ClosetAnnouncementService(ClosetManagementClient client, AuditService audit, ObjectMapper mapper, UserRepository users) {
-        this.client = client; this.audit = audit; this.mapper = mapper; this.users = users;
+    public ClosetAnnouncementService(ClosetManagementClient client, AuditService audit, ObjectMapper mapper) {
+        this.client = client; this.audit = audit; this.mapper = mapper;
     }
 
     /** One page in the platform's 0-based {@code PageResponse} shape, plus the state counts for the tabs. */
@@ -121,14 +114,14 @@ public class ClosetAnnouncementService {
         body.put("note", request.note() == null ? "" : request.note());
         var detail = new LinkedHashMap<String, Object>();
         detail.put("slot", slot); detail.put("enabled", request.enabled());
-        return audited("ANNOUNCEMENT_SLOT", slot, detail, () -> client.put(BASE + "/slots/" + slot, body, operator()));
+        return audited("ANNOUNCEMENT_SLOT", slot, detail, () -> client.put(BASE + "/slots/" + slot, body));
     }
 
     public JsonNode create(ObjectNode request) {
         ObjectNode body = fields(request, true);
         var detail = new LinkedHashMap<String, Object>();
         detail.put("fields", names(body));
-        return audited("ANNOUNCEMENT_CREATE", "new", detail, () -> client.post(BASE, body, operator()));
+        return audited("ANNOUNCEMENT_CREATE", "new", detail, () -> client.post(BASE, body));
     }
 
     public JsonNode edit(String id, ObjectNode request) {
@@ -148,21 +141,21 @@ public class ClosetAnnouncementService {
         changed.remove("revision"); changed.remove("bumpContentVersion");
         detail.put("fields", changed);
         if (bump) detail.put("bumpContentVersion", true);
-        return audited("ANNOUNCEMENT_EDIT", id, detail, () -> client.patch(BASE + "/" + id, body, operator()));
+        return audited("ANNOUNCEMENT_EDIT", id, detail, () -> client.patch(BASE + "/" + id, body));
     }
 
     public JsonNode test(String id, ClosetAnnouncementRequests.Revision request) {
         requireId(id);
         var detail = new LinkedHashMap<String, Object>(); detail.put("state", "TESTING");
         return audited("ANNOUNCEMENT_TEST", id, detail,
-                () -> client.post(BASE + "/" + id + "/test", Map.of("revision", request.revision()), operator()));
+                () -> client.post(BASE + "/" + id + "/test", Map.of("revision", request.revision())));
     }
 
     public JsonNode publish(String id, ClosetAnnouncementRequests.Revision request) {
         requireId(id);
         var detail = new LinkedHashMap<String, Object>(); detail.put("state", "PUBLISHED");
         return audited("ANNOUNCEMENT_PUBLISH", id, detail,
-                () -> client.post(BASE + "/" + id + "/publish", Map.of("revision", request.revision()), operator()));
+                () -> client.post(BASE + "/" + id + "/publish", Map.of("revision", request.revision())));
     }
 
     public JsonNode withdraw(String id, ClosetAnnouncementRequests.Withdraw request) {
@@ -172,7 +165,7 @@ public class ClosetAnnouncementService {
         body.put("revision", request.revision()); body.put("removeFromInbox", remove);
         var detail = new LinkedHashMap<String, Object>();
         detail.put("state", "WITHDRAWN"); detail.put("removeFromInbox", remove);
-        return audited("ANNOUNCEMENT_WITHDRAW", id, detail, () -> client.post(BASE + "/" + id + "/withdraw", body, operator()));
+        return audited("ANNOUNCEMENT_WITHDRAW", id, detail, () -> client.post(BASE + "/" + id + "/withdraw", body));
     }
 
     public void delete(String id) {
@@ -183,13 +176,13 @@ public class ClosetAnnouncementService {
     public JsonNode uploadImage(String id, byte[] bytes, MediaType type) {
         requireId(id);
         var detail = new LinkedHashMap<String, Object>(); detail.put("action", "UPLOAD");
-        return audited("ANNOUNCEMENT_IMAGE", id, detail, () -> client.putRaw(BASE + "/" + id + "/image", bytes, type, operator()));
+        return audited("ANNOUNCEMENT_IMAGE", id, detail, () -> client.putRaw(BASE + "/" + id + "/image", bytes, type));
     }
 
     public JsonNode removeImage(String id) {
         requireId(id);
         var detail = new LinkedHashMap<String, Object>(); detail.put("action", "REMOVE");
-        return audited("ANNOUNCEMENT_IMAGE", id, detail, () -> client.deleteWithResponse(BASE + "/" + id + "/image", operator()));
+        return audited("ANNOUNCEMENT_IMAGE", id, detail, () -> client.deleteWithResponse(BASE + "/" + id + "/image"));
     }
 
     /** Only known fields, with the types and sizes the editor can produce; the upstream stays the authority on every rule. */
@@ -239,19 +232,6 @@ public class ClosetAnnouncementService {
         var out = new ArrayList<String>();
         for (var name : body.propertyNames()) out.add(name);
         return out;
-    }
-
-    /** The current administrator's display name, URL-encoded and at most 40 characters; the username when there is none. */
-    private Map<String, String> operator() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) return Map.of();
-        String username = jwt.getClaimAsString("username");
-        if (username == null || username.isBlank()) return Map.of();
-        String name = users.findByUsername(username).map(user -> user.getDisplayName()).orElse(username);
-        if (name == null || name.isBlank()) name = username;
-        name = name.strip();
-        if (name.codePointCount(0, name.length()) > 40) name = name.substring(0, name.offsetByCodePoints(0, 40));
-        return Map.of(OPERATOR_HEADER, ClosetRequestSigner.encodeComponent(name));
     }
 
     private <T> T audited(String action, String target, Map<String, Object> detail, Supplier<T> call) {

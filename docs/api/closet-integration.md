@@ -169,6 +169,8 @@ start 使用 UTF-8 secret 计算 HMAC-SHA256，签名采用 base64url 无填充�
 | `POST /audience-count` | read | `{audience}` → `{accounts, approximate, capped}`，不足 20 人时 `accounts:null, capped:true` |
 | `GET /slots`、`PUT /slots/{slot}` | read / write | 六个位置的设置；PUT `{revision, enabled, maxItems(1-3), defaultFrequency, note}` |
 
-写请求在鱼搭侧带请求头 `X-Closet-Operator`（当前管理员显示名，URL 编码，至多 40 字，没有显示名时用用户名），鱼搭写入 `created_by/updated_by`；该头不参与签名。审计动作 `CLOSET_ANNOUNCEMENT_CREATE/EDIT/TEST/PUBLISH/WITHDRAW/DELETE/IMAGE/SLOT`，详情只有改了哪些字段名、状态与 `removeFromInbox`，不记标题、摘要、正文、按钮文字与测试名单。菜单 `closet-announcements`（组件键同名，权限 `closet:announcement:read`）。上游 `ANNOUNCEMENT_*` 错误：404 转 `NOT_FOUND`，409（版本冲突、位置冲突）转 `CONFLICT`，其余 4xx 转 `INVALID_PARAMETER`，均带鱼搭的中文说明。受众里不认识的条件类型原样透传，由鱼搭决定是否拒收。
+操作人取已签名的 `X-Operator`（管理员用户名，与其他接口一致），鱼搭写入 `created_by/updated_by`；不再单独发送其他操作人头。
 
-契约快照与 `ClosetContractSnapshotTest` 的 `USED` 已登记这 15 个上游操作；鱼搭契约 1.16.0 合入后须运行 `scripts/sync-closet-contract.sh` 更新快照。
+审计动作 `CLOSET_ANNOUNCEMENT_CREATE/EDIT/TEST/PUBLISH/WITHDRAW/DELETE/IMAGE/SLOT`，详情只有改了哪些字段名、状态与 `removeFromInbox`，不记标题、摘要、正文、按钮文字与测试名单。菜单 `closet-announcements`（组件键同名，权限 `closet:announcement:read`）。上游 `ANNOUNCEMENT_*` 错误：404 转 `NOT_FOUND`，409（版本冲突、位置冲突）转 `CONFLICT`，其余 4xx 转 `INVALID_PARAMETER`，均带鱼搭的中文说明。受众里不认识的条件类型原样透传，由鱼搭决定是否拒收。
+
+契约快照已同步鱼搭管理接口 1.16.0，`ClosetContractSnapshotTest` 的 `USED` 登记了这 15 个上游操作。
