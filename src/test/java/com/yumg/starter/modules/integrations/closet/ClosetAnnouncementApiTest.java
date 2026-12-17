@@ -248,7 +248,7 @@ class ClosetAnnouncementApiTest {
         mvc.perform(put(ROOT + "/slots/BOTTOM").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isNotFound());
         mvc.perform(put(ROOT + "/slots/POPUP").with(jwtAs("closet:announcement:write")).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"revision\":1,\"enabled\":true,\"maxItems\":4,\"defaultFrequency\":\"DAILY\"}")).andExpect(status().isBadRequest());
+                .content("{\"revision\":1,\"enabled\":true,\"maxItems\":101,\"defaultFrequency\":\"DAILY\"}")).andExpect(status().isBadRequest());
         server.verify();
         assertThat(announcementEvents()).extracting(AuditEvent::getAction).contains("CLOSET_ANNOUNCEMENT_SLOT");
         assertThat(announcementEvents()).allSatisfy(e -> assertThat(String.valueOf(e.getMetadata())).doesNotContain("备注"));

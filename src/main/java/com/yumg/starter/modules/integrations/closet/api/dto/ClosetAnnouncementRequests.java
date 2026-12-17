@@ -19,7 +19,7 @@ public final class ClosetAnnouncementRequests {
 
     public record Withdraw(@NotNull @Min(0) Long revision, Boolean removeFromInbox) {}
 
-    public record Slot(@NotNull @Min(0) Long revision, @NotNull Boolean enabled, @NotNull @Min(1) @Max(3) Integer maxItems,
+    public record Slot(@NotNull @Min(0) Long revision, @NotNull Boolean enabled, @NotNull @Min(0) @Max(100) Integer maxItems,
                        @NotNull @Pattern(regexp = "ONCE|DAILY|EVERY_OPEN|UNTIL_CLOSED") String defaultFrequency,
                        @Size(max = 200) String note) {}
 
