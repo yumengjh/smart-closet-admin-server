@@ -1,11 +1,11 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: 3ee0472a8acfdc63d26a824a092b26e6478a1ffe
-# source-sha256: b168c8de0dcfbd2a53096b7f848b890eef406ac5cf3186120cf176286102fa05
+# source-commit: ef56d5afd85493717b2cfc4369f0fdf89ae0e227
+# source-sha256: 35589a5e8c35259350da6921b398714dc10a4be2c1e7eb95eaa61f9eb3ca1e44
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
   title: Smart Closet Management API
-  version: 1.16.0
+  version: 1.18.0
   description: |
     鱼搭中立管理接口。默认关闭（`closet.management.enabled=false`），开启后供任意宿主平台以服务身份调用。
     设计说明见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md`；1.1（运维、KPI、大屏与数据出口、模板审核）见
@@ -17,7 +17,7 @@ info:
     `docs/design/2026-11-23-用户反馈：匿名提交与后台处理设计.md`。1.9.1 只修正说明（issue #290）：数仓 `garment_created` 只含已拥有衣物，
     衣物新增类指标不含种草，注册模式可由 `PUT /registration` 覆盖，`Wardrobe` 补齐 `styles`、`genderFits`。1.10（issue #296）用户列表与详情
     增加 `emailBound` 与打码的 `emailMasked`，不返回邮箱全文，见 `docs/design/2026-11-24-邮件模块：邮箱注册、找回密码与监控告警设计.md`。1.11 补齐运维与内容：`/ops/status` 增加 `database`，
-    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.16（issue #321）新增公告 `/announcements`：草稿、测试名单、发布、撤下、配图、统计与位置管理，见 `docs/design/2026-12-17-公告：投放位置、曝光与阅读统计设计.md` 第八节。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
+    新增只读 `/ops/mail`、`/ops/monitor`，以及整套穿搭样本 `/samples`（与鱼搭内管理页共用存储，见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md` 末尾 1.11 一节）。1.13（issue #299）新增上游多路冗余：模型池 `/models/pools`、摘除、档位与重发设置、健康事件与时间线、尝试链、探活、余额、告警，`/models` 与 `/models/usage` 增加字段，`/ops/status` 的 `providers` 增加 `pools` 与 `alertsFiring`，见 `docs/design/2026-11-27-上游多路冗余：模型池、标准与高质量档位设计.md` 第十六节；图像额度上限在权益、兑换码批次与商品里放宽到 3000（按人覆盖仍为 1000）。1.14（issue #303）后台出图与存储桶：新增 `/creations/settings`（用户端是否开放创作效果的运行时开关），预设库、来源衣物、试做衣物、试做形象、试做记录与效果示意图增加可空的 `imageUrl`/`thumbnailUrl`/`previewUrl`（图片在存储桶时的直连链接，为空时仍走原图片路由），试做增加 `preview`，`current` 只看影响出图的内容，见 `docs/design/2026-11-28-后台出图与存储桶：创作效果修复与图片直连设计.md`。1.15（issue #309）新增等待时间预估 `/eta`：每种耗时操作 × 档位的生效秒数、手动值与“重新计算”（只在调用时统计最近 14 天成功样本的中位数与 P80），见 `docs/design/2026-12-03-等待时间预估、穿上看看防重与图片缓存设计.md` 第三节。1.16（issue #321）新增公告 `/announcements`：草稿、测试名单、发布、撤下、配图、统计与位置管理，见 `docs/design/2026-12-17-公告：投放位置、曝光与阅读统计设计.md` 第八节。1.17（issue #322）新增游客体验 `/guest`：开关与限流、展柜账号绑定、预览与发布快照、版本回滚、统计、访问记录与封禁，见 `docs/design/2026-12-17-游客体验：先逛再注册与展柜账号设计.md`。1.12（issue #298）新增模型调配 `/models`：服务商、模型、生效与备用路由、免费探测与试用、调用与消耗 `/models/usage`，`/ops/status` 的 `providers` 增加 `routing`，见 `docs/design/2026-11-26-模型调配：多服务商、生效模型与自动备用设计.md`。
 
     认证：每个请求都必须携带 HMAC 签名头（见 `components.securitySchemes.closetHmac`）。
     时间字段均为 Unix 毫秒，字段名以 `AtMs` 结尾；日期参数为 `YYYY-MM-DD`，按 Asia/Shanghai 解释，`to` 含当天。
@@ -36,6 +36,8 @@ tags:
     description: 镜头试穿精选整套与分类（只由管理员维护，不进推荐、件数、大屏与数仓）
   - name: poses
     description: 预设动作与动作敏感检查开关（用户端、管理端各三个）
+  - name: guest
+    description: Guest experience (showcase accounts, snapshots, limits, visitor records and blocks; addresses only on the visitor and address routes)
   - name: announcements
     description: In-app announcements (slots, audience, schedule, impressions and reads; counts only, no user identity)
   - name: feedback
@@ -2777,6 +2779,188 @@ paths:
         '401': {"$ref": "#/components/responses/Problem"}
         '404': {"$ref": "#/components/responses/Problem"}
 
+  /guest/settings:
+    get:
+      tags: ["guest"]
+      operationId: "getGuestSettings"
+      description: "Effective guest experience settings. enabled, deployDefault and clientIpSource are read-only; enabledOverride null means the deployment default closet.guest.enabled."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSettings"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+    put:
+      tags: ["guest"]
+      operationId: "putGuestSettings"
+      description: "Replaces the whole settings object (without the three read-only fields). enabledOverride null restores the deployment default. Ranges: limits 1-100000, tryConcurrency 1-8, caps 0-500, rawRetentionDays 7-180; otherwise 400 GUEST_SETTINGS_INVALID. Recorded as GUEST_SETTINGS."
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSettingsChange"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSettings"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/showcases:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestShowcases"
+      description: "Always three items in the order FEMALE, MALE, DEFAULT. Unbound items have bound=false, null fields and zero counts. counts is what the account could publish now, before the caps."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestShowcaseList"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/showcases/{variant}/account:
+    put:
+      tags: ["guest"]
+      operationId: "bindGuestShowcase"
+      description: "Binds an ordinary account to a variant after checking its password. A wrong password, an unknown or disabled account and the reserved preset account all answer 401 BAD_CREDENTIALS and count in the login throttle. rightsConfirmed must be true (400 GUEST_RIGHTS_REQUIRED). Recorded as GUEST_SHOWCASE_BIND (variant only, never the password)."
+      parameters: [{"name": "variant", "in": "path", "schema": {"$ref": "#/components/schemas/GuestVariant"}, "required": true}]
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestShowcaseBind"}}}}
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestShowcaseItem"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '429': {"$ref": "#/components/responses/Problem"}
+    delete:
+      tags: ["guest"]
+      operationId: "unbindGuestShowcase"
+      description: "Unbinds the variant. A published snapshot stays live. Recorded as GUEST_SHOWCASE_UNBIND."
+      parameters: [{"name": "variant", "in": "path", "schema": {"$ref": "#/components/schemas/GuestVariant"}, "required": true}]
+      responses:
+        '204': {"description": "No content"}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/preview:
+    post:
+      tags: ["guest"]
+      operationId: "previewGuestSnapshot"
+      description: "Builds a draft snapshot from the bound accounts without publishing it. Pictures are served by the preview media route for 30 minutes. checks may hold ERROR items (NO_SHOWCASE, TOO_LARGE, ACCOUNT_DISABLED) and WARN items (FEW_OUTFITS, CAPPED)."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestPreview"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/preview/{draftId}/media/{file}:
+    get:
+      tags: ["guest"]
+      operationId: "getGuestPreviewMedia"
+      description: "A picture of a preview draft (image/webp, no-store)."
+      parameters: [{"name": "draftId", "in": "path", "schema": {"type": "string", "format": "uuid"}, "required": true}, {"name": "file", "in": "path", "schema": {"type": "string"}, "required": true}]
+      responses:
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /guest/publish:
+    post:
+      tags: ["guest"]
+      operationId: "publishGuestSnapshot"
+      description: "Builds and publishes a snapshot and makes it live. With an ERROR check it answers 409 GUEST_PUBLISH_REFUSED and the problem body carries checks. Identical content makes no new version; the current one is returned. Recorded as GUEST_PUBLISH."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestPublished"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '409': {"$ref": "#/components/responses/Problem"}
+  /guest/snapshots:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestSnapshots"
+      description: "At most three retained versions, newest first."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSnapshotList"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/snapshots/{version}/activate:
+    post:
+      tags: ["guest"]
+      operationId: "activateGuestSnapshot"
+      description: "Makes a retained version live again (roll back). 404 GUEST_SNAPSHOT_NOT_FOUND otherwise. Recorded as GUEST_ACTIVATE."
+      parameters: [{"name": "version", "in": "path", "schema": {"type": "string", "pattern": "^[0-9a-f]{16}$"}, "required": true}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestSnapshotItem"}}}}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
+  /guest/stats/overview:
+    get:
+      tags: ["guest"]
+      operationId: "guestStatsOverview"
+      description: "Daily totals added up over the range (Asia/Shanghai dates, default the last 30 days). conversion is registered divided by visitors, null when there are no visitors."
+      parameters: [{"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestStatsOverview"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/stats/trend:
+    get:
+      tags: ["guest"]
+      operationId: "guestStatsTrend"
+      description: "One metric per day for the last days days, zeros included."
+      parameters: [{"name": "metric", "in": "query", "schema": {"type": "string", "enum": ["visitors", "pageViews", "tries", "limited", "registered", "transferred"]}, "required": true}, {"name": "days", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 180, "default": 30}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestStatsTrend"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/stats/breakdown:
+    get:
+      tags: ["guest"]
+      operationId: "guestStatsBreakdown"
+      description: "At most 50 keys by count. device, browser, os, referrer and landing count new visitors; route counts page views."
+      parameters: [{"name": "dim", "in": "query", "schema": {"type": "string", "enum": ["device", "browser", "os", "referrer", "landing", "route"]}, "required": true}, {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}, {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestStatsBreakdown"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/visitors:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestVisitors"
+      description: "Visitor records inside the retention period, newest activity first. The only routes that return addresses and User-Agent text are this one, the visitor events and the address ranking."
+      parameters: [{"$ref": "#/components/parameters/Page"}, {"name": "size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}}, {"name": "ip", "in": "query", "schema": {"type": "string"}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestVisitorPage"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/visitors/{visitorId}/events:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestVisitorEvents"
+      description: "Up to 500 events of one visitor, newest first."
+      parameters: [{"name": "visitorId", "in": "path", "schema": {"type": "string"}, "required": true}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestVisitorEvents"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/ips:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestIps"
+      description: "Addresses ranked by requests or by refused requests over the last days days."
+      parameters: [{"name": "days", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 90, "default": 7}}, {"name": "sort", "in": "query", "schema": {"type": "string", "enum": ["requests", "limited"], "default": "requests"}}, {"$ref": "#/components/parameters/Page"}, {"name": "size", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50}}]
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestIpPage"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/blocks:
+    get:
+      tags: ["guest"]
+      operationId: "listGuestBlocks"
+      description: "Active blocks (an address or a CIDR range, with reason and expiry)."
+      responses:
+        '200': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestBlockList"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+    post:
+      tags: ["guest"]
+      operationId: "addGuestBlock"
+      description: "Adds a block for an IPv4 or IPv6 address or CIDR range. 400 GUEST_BLOCK_INVALID. Matching requests answer 403 GUEST_BLOCKED. Recorded as GUEST_BLOCK_ADD."
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestBlockRequest"}}}}
+      responses:
+        '201': {"description": "Success", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuestBlock"}}}}
+        '400': {"$ref": "#/components/responses/Problem"}
+        '401': {"$ref": "#/components/responses/Problem"}
+  /guest/blocks/{id}:
+    delete:
+      tags: ["guest"]
+      operationId: "deleteGuestBlock"
+      description: "Removes a block. Recorded as GUEST_BLOCK_DELETE."
+      parameters: [{"name": "id", "in": "path", "schema": {"type": "string", "format": "uuid"}, "required": true}]
+      responses:
+        '204': {"description": "No content"}
+        '401': {"$ref": "#/components/responses/Problem"}
+        '404': {"$ref": "#/components/responses/Problem"}
   /announcements:
     get:
       tags: ["announcements"]
@@ -5374,6 +5558,125 @@ components:
         updatedAtMs: {"type": "integer", "format": "int64"}
         liveCount: {"type": "integer"}
       required: ["slot", "enabled", "maxItems", "defaultFrequency", "revision", "updatedAtMs", "liveCount"]
+    GuestVariant:
+      type: "string"
+      enum: ["FEMALE", "MALE", "DEFAULT"]
+    GuestEntries:
+      type: "object"
+      properties: {"try": {"type": "boolean"}, "renders": {"type": "boolean"}, "models": {"type": "boolean"}, "creations": {"type": "boolean"}}
+      required: ["try", "renders", "models", "creations"]
+    GuestLimits:
+      type: "object"
+      properties: {"snapshotPerMinute": {"type": "integer"}, "mediaPerMinute": {"type": "integer"}, "tryPerMinute": {"type": "integer"}, "tryPerDay": {"type": "integer"}, "tryGlobalPerDay": {"type": "integer"}, "eventsPerMinute": {"type": "integer"}, "tryConcurrency": {"type": "integer"}}
+    GuestCaps:
+      type: "object"
+      properties: {"garments": {"type": "integer"}, "outfits": {"type": "integer"}, "renders": {"type": "integer"}, "models": {"type": "integer"}, "creations": {"type": "integer"}}
+    GuestSettings:
+      type: "object"
+      properties: {"enabled": {"type": "boolean"}, "enabledOverride": {"type": ["boolean", "null"]}, "deployDefault": {"type": "boolean"}, "entries": {"$ref": "#/components/schemas/GuestEntries"}, "limits": {"$ref": "#/components/schemas/GuestLimits"}, "caps": {"$ref": "#/components/schemas/GuestCaps"}, "rawRetentionDays": {"type": "integer"}, "autoPublish": {"type": "boolean"}, "clientIpSource": {"type": "string", "description": "remoteAddr or header:<name>"}}
+      required: ["enabled", "enabledOverride", "deployDefault", "entries", "limits", "caps", "rawRetentionDays", "autoPublish", "clientIpSource"]
+    GuestSettingsChange:
+      type: "object"
+      properties: {"enabledOverride": {"type": ["boolean", "null"]}, "entries": {"$ref": "#/components/schemas/GuestEntries"}, "limits": {"$ref": "#/components/schemas/GuestLimits"}, "caps": {"$ref": "#/components/schemas/GuestCaps"}, "rawRetentionDays": {"type": "integer"}, "autoPublish": {"type": "boolean"}}
+      required: ["entries", "limits", "caps", "rawRetentionDays", "autoPublish"]
+      additionalProperties: false
+    GuestShowcaseItem:
+      type: "object"
+      properties: {"variant": {"$ref": "#/components/schemas/GuestVariant"}, "bound": {"type": "boolean"}, "username": {"type": ["string", "null"]}, "displayName": {"type": ["string", "null"]}, "boundAtMs": {"type": ["integer", "null"], "format": "int64"}, "boundBy": {"type": ["string", "null"]}, "rightsConfirmedAtMs": {"type": ["integer", "null"], "format": "int64"}, "counts": {"type": "object", "properties": {"garments": {"type": "integer"}, "outfits": {"type": "integer"}, "renders": {"type": "integer"}, "models": {"type": "integer"}, "creations": {"type": "integer"}}}, "changedSincePublish": {"type": ["boolean", "null"]}}
+      required: ["variant", "bound", "counts"]
+    GuestShowcaseList:
+      type: "object"
+      properties: {"activeVersion": {"type": ["string", "null"]}, "lastPublishedAtMs": {"type": ["integer", "null"], "format": "int64"}, "items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestShowcaseItem"}}}
+      required: ["items"]
+    GuestShowcaseBind:
+      type: "object"
+      properties: {"username": {"type": "string"}, "password": {"type": "string", "writeOnly": true}, "rightsConfirmed": {"type": "boolean"}}
+      required: ["username", "password", "rightsConfirmed"]
+      additionalProperties: false
+    GuestCheck:
+      type: "object"
+      properties: {"level": {"type": "string", "enum": ["WARN", "ERROR"]}, "code": {"type": "string"}, "variant": {"type": ["string", "null"]}, "message": {"type": "string"}}
+      required: ["level", "code", "message"]
+    GuestStatsImages:
+      type: "object"
+      properties: {"images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}}
+    GuestSummaryGarment:
+      type: "object"
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "role": {"type": ["string", "null"]}, "category": {"type": ["string", "null"]}, "color": {"type": ["string", "null"]}, "styles": {"type": "array", "items": {"type": "string"}}, "seasons": {"type": "array", "items": {"type": "string"}}, "thumbUrl": {"type": "string"}, "imageUrl": {"type": "string"}}
+    GuestSummaryOutfit:
+      type: "object"
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "garmentIds": {"type": "array", "items": {"type": "string"}}}
+    GuestSummaryToday:
+      type: "object"
+      properties: {"id": {"type": "string"}, "garmentIds": {"type": "array", "items": {"type": "string"}}, "highlights": {"type": "array", "items": {"type": "string"}}}
+    GuestSummaryPicture:
+      type: "object"
+      description: "A try-on picture (name = the outfit it was made for, outfitId), a person picture (name) or a creation (effect)."
+      properties: {"id": {"type": "string"}, "name": {"type": ["string", "null"]}, "outfitId": {"type": ["string", "null"]}, "effect": {"type": ["string", "null"]}, "thumbUrl": {"type": "string"}, "imageUrl": {"type": "string"}}
+    GuestVariantSummary:
+      type: "object"
+      properties: {"garments": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryGarment"}}, "outfits": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryOutfit"}}, "today": {"type": "object", "description": "Keyed by occasion (DAILY, COMMUTE, DATE, TRAVEL, SPORT).", "additionalProperties": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryToday"}}}, "renders": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}, "models": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}, "creations": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSummaryPicture"}}}
+    GuestPreviewSummary:
+      type: "object"
+      description: "Names and small pictures of what the draft would publish; the published file itself has the shape of the formal endpoints and is not returned here."
+      properties: {"version": {"type": "string"}, "season": {"type": "string"}, "variants": {"type": "object", "description": "Keyed by FEMALE, MALE, DEFAULT; only bound variants appear.", "additionalProperties": {"$ref": "#/components/schemas/GuestVariantSummary"}}}
+      required: ["version", "season", "variants"]
+    GuestPreview:
+      type: "object"
+      properties: {"draftId": {"type": "string"}, "summary": {"$ref": "#/components/schemas/GuestPreviewSummary"}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}, "stats": {"$ref": "#/components/schemas/GuestStatsImages"}}
+      required: ["draftId", "summary", "checks", "stats"]
+    GuestPublished:
+      type: "object"
+      properties: {"version": {"type": "string"}, "publishedAtMs": {"type": "integer", "format": "int64"}, "images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}, "checks": {"type": "array", "items": {"$ref": "#/components/schemas/GuestCheck"}}}
+      required: ["version", "publishedAtMs", "images", "bytes", "checks"]
+    GuestSnapshotItem:
+      type: "object"
+      properties: {"version": {"type": "string"}, "publishedAtMs": {"type": "integer", "format": "int64"}, "publishedBy": {"type": ["string", "null"]}, "active": {"type": "boolean"}, "images": {"type": "integer"}, "bytes": {"type": "integer", "format": "int64"}}
+      required: ["version", "publishedAtMs", "active", "images", "bytes"]
+    GuestSnapshotList:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestSnapshotItem"}}}
+      required: ["items"]
+    GuestStatsOverview:
+      type: "object"
+      properties: {"from": {"type": "string"}, "to": {"type": "string"}, "visitors": {"type": "integer", "format": "int64"}, "pageViews": {"type": "integer", "format": "int64"}, "tries": {"type": "integer", "format": "int64"}, "triesCached": {"type": "integer", "format": "int64"}, "limited": {"type": "integer", "format": "int64"}, "authPrompts": {"type": "integer", "format": "int64"}, "registerClicks": {"type": "integer", "format": "int64"}, "registered": {"type": "integer", "format": "int64"}, "transferred": {"type": "integer", "format": "int64"}, "conversion": {"type": ["number", "null"]}}
+      required: ["from", "to", "visitors", "conversion"]
+    GuestStatsTrend:
+      type: "object"
+      properties: {"metric": {"type": "string"}, "points": {"type": "array", "items": {"type": "object", "properties": {"date": {"type": "string"}, "value": {"type": "integer", "format": "int64"}}}}}
+      required: ["metric", "points"]
+    GuestStatsBreakdown:
+      type: "object"
+      properties: {"dim": {"type": "string"}, "items": {"type": "array", "items": {"type": "object", "properties": {"key": {"type": "string"}, "count": {"type": "integer", "format": "int64"}}}}}
+      required: ["dim", "items"]
+    GuestVisitor:
+      type: "object"
+      properties: {"visitorId": {"type": "string"}, "firstSeenAtMs": {"type": "integer", "format": "int64"}, "lastSeenAtMs": {"type": "integer", "format": "int64"}, "firstIp": {"type": "string"}, "lastIp": {"type": "string"}, "userAgent": {"type": ["string", "null"]}, "device": {"type": "string", "enum": ["MOBILE", "TABLET", "DESKTOP", "BOT", "UNKNOWN"]}, "browser": {"type": "string"}, "os": {"type": "string"}, "referrerHost": {"type": ["string", "null"]}, "landing": {"type": ["string", "null"]}, "events": {"type": "integer"}, "transferredAtMs": {"type": ["integer", "null"], "format": "int64"}}
+    GuestVisitorPage:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestVisitor"}}, "total": {"type": "integer", "format": "int64"}, "page": {"type": "integer"}, "size": {"type": "integer"}}
+      required: ["items", "total", "page", "size"]
+    GuestVisitorEvents:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"type": "object", "properties": {"atMs": {"type": "integer", "format": "int64"}, "name": {"type": "string"}, "route": {"type": ["string", "null"]}, "ip": {"type": "string"}, "props": {"type": "object"}}}}}
+      required: ["items"]
+    GuestIpPage:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"type": "object", "properties": {"ip": {"type": "string"}, "requests": {"type": "integer", "format": "int64"}, "limited": {"type": "integer", "format": "int64"}, "tries": {"type": "integer", "format": "int64"}, "visitors": {"type": "integer", "format": "int64"}, "lastSeenAtMs": {"type": "integer", "format": "int64"}, "blocked": {"type": "boolean"}}}}, "total": {"type": "integer", "format": "int64"}, "page": {"type": "integer"}, "size": {"type": "integer"}}
+      required: ["items", "total", "page", "size"]
+    GuestBlock:
+      type: "object"
+      properties: {"id": {"type": "string"}, "cidr": {"type": "string"}, "reason": {"type": "string"}, "expiresAtMs": {"type": ["integer", "null"], "format": "int64"}, "createdAtMs": {"type": "integer", "format": "int64"}, "createdBy": {"type": ["string", "null"]}}
+      required: ["id", "cidr", "reason", "createdAtMs"]
+    GuestBlockList:
+      type: "object"
+      properties: {"items": {"type": "array", "items": {"$ref": "#/components/schemas/GuestBlock"}}}
+      required: ["items"]
+    GuestBlockRequest:
+      type: "object"
+      properties: {"cidr": {"type": "string"}, "reason": {"type": "string", "minLength": 1, "maxLength": 200}, "expiresAtMs": {"type": ["integer", "null"], "format": "int64"}}
+      required: ["cidr", "reason"]
+      additionalProperties: false
     AnnouncementSlotChange:
       type: "object"
       properties:

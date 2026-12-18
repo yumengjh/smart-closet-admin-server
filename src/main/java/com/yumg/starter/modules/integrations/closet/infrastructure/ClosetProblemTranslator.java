@@ -55,6 +55,22 @@ public class ClosetProblemTranslator {
             if (mapped == ApiErrorCode.CLOSET_SERVICE_UNAVAILABLE) return ApiException.closetServiceUnavailable();
             return ApiException.fromUpstream(mapped, detail, List.of());
         }
+        if (code.startsWith("GUEST_")) {
+            // A wrong showcase account is a 401 from the upstream; it must not look like a broken gateway signature or end the administrator's own session.
+            if (status.value() == 401) return ApiException.fromUpstream(ApiErrorCode.CLOSET_PRESET_SOURCE_BAD_CREDENTIALS, detail, List.of());
+            // A publish refused for ERROR checks lists each one so the page can show what to fix.
+            if (status.value() == 409 && problem.path("checks").isArray())
+                return ApiException.fromUpstream(ApiErrorCode.CONFLICT, detail, checks(problem.path("checks")));
+            ApiErrorCode mapped = switch (status.value()) {
+                case 404 -> ApiErrorCode.NOT_FOUND;
+                case 409 -> ApiErrorCode.CONFLICT;
+                case 413 -> ApiErrorCode.CLOSET_REQUEST_TOO_LARGE;
+                case 429 -> ApiErrorCode.RATE_LIMITED;
+                default -> status.is5xxServerError() ? ApiErrorCode.CLOSET_SERVICE_UNAVAILABLE : ApiErrorCode.INVALID_PARAMETER;
+            };
+            if (mapped == ApiErrorCode.CLOSET_SERVICE_UNAVAILABLE) return ApiException.closetServiceUnavailable();
+            return ApiException.fromUpstream(mapped, detail, List.of());
+        }
         if (code.startsWith("LOOK_") || code.startsWith("POSE_") || code.startsWith("CATEGORY_")) {
             // Administrators fix rejected poses from the hits; each hit becomes {field: kind, message: "term：reason"}.
             if (status.value() == 422 && code.startsWith("POSE_"))
@@ -139,6 +155,15 @@ public class ClosetProblemTranslator {
             String term = node.path("term").asText("");
             String reason = node.path("reason").asText("");
             result.add(new FieldViolation(kind, term.isEmpty() ? reason : reason.isEmpty() ? term : term + "：" + reason));
+        }
+        return List.copyOf(result);
+    }
+    private List<FieldViolation> checks(JsonNode nodes) {
+        List<FieldViolation> result = new ArrayList<>();
+        for (JsonNode node : nodes) {
+            String code = node.path("code").asText("");
+            String message = node.path("message").asText("");
+            if (!code.isEmpty() && !message.isEmpty()) result.add(new FieldViolation(code, message));
         }
         return List.copyOf(result);
     }
