@@ -66,11 +66,18 @@ class ClosetGuestApiTest {
     @Autowired NavigationMenuRepository menus;
     @Autowired @Qualifier("closetManagementRestClientBuilder") RestClient.Builder restClientBuilder;
     MockMvc mvc;
+    @Autowired @Qualifier("closetSlowRestClientBuilder") RestClient.Builder slowRestClientBuilder;
     MockRestServiceServer server;
+    /** Preview and publish go through the slow client (long read timeout), everything else through the ordinary one. */
+    MockRestServiceServer slowServer;
 
-    @BeforeAll void bindMockServer() { server = MockRestServiceServer.bindTo(restClientBuilder).ignoreExpectOrder(true).build(); }
+    @BeforeAll void bindMockServer() {
+        server = MockRestServiceServer.bindTo(restClientBuilder).ignoreExpectOrder(true).build();
+        slowServer = MockRestServiceServer.bindTo(slowRestClientBuilder).ignoreExpectOrder(true).build();
+    }
     @BeforeEach void setUp() {
         server.reset();
+        slowServer.reset();
         String clientIp = "198.51.100." + clientSequence.incrementAndGet();
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity())
                 .defaultRequest(get("/").with(request -> { request.setRemoteAddr(clientIp); return request; })).build();
@@ -141,10 +148,10 @@ class ClosetGuestApiTest {
 
     @Test void previewPublishAndSnapshotsRelayWithPermissionTiers() throws Exception {
         byte[] webp = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 'P'};
-        server.expect(requestTo(UP + "/preview")).andExpect(method(HttpMethod.POST))
+        slowServer.expect(requestTo(UP + "/preview")).andExpect(method(HttpMethod.POST))
                 .andRespond(withSuccess("{\"draftId\":\"d1\",\"checks\":[{\"level\":\"WARN\",\"code\":\"FEW_OUTFITS\"}],\"stats\":{\"images\":3,\"bytes\":9}}", MediaType.APPLICATION_JSON));
         server.expect(requestTo(UP + "/preview/d1/media/g-1a2b3c4d-s.webp")).andExpect(method(HttpMethod.GET)).andRespond(withSuccess(webp, MediaType.parseMediaType("image/webp")));
-        server.expect(requestTo(UP + "/publish")).andExpect(method(HttpMethod.POST))
+        slowServer.expect(requestTo(UP + "/publish")).andExpect(method(HttpMethod.POST))
                 .andRespond(withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_PROBLEM_JSON)
                         .body("{\"code\":\"GUEST_PUBLISH_BLOCKED\",\"detail\":\"检查没有通过\",\"checks\":[{\"level\":\"ERROR\",\"code\":\"NO_SHOWCASE\",\"message\":\"还没有绑定展柜账号\"}]}"));
         server.expect(requestTo(UP + "/snapshots")).andExpect(method(HttpMethod.GET)).andRespond(withSuccess("{\"items\":[]}", MediaType.APPLICATION_JSON));
@@ -166,6 +173,7 @@ class ClosetGuestApiTest {
         mvc.perform(post(ROOT + "/snapshots/3f9a0c1d2e4b5a69/activate").with(jwtAs("closet:guest:publish"))).andExpect(status().isOk());
         mvc.perform(post(ROOT + "/snapshots/not-a-version/activate").with(jwtAs("closet:guest:publish"))).andExpect(status().isNotFound());
         server.verify();
+        slowServer.verify();
         assertThat(guestEvents()).extracting(AuditEvent::getAction).contains("CLOSET_GUEST_PUBLISH", "CLOSET_GUEST_ACTIVATE");
     }
 

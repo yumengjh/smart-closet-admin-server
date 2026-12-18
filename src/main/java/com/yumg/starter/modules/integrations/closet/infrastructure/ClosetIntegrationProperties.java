@@ -13,6 +13,8 @@ public class ClosetIntegrationProperties {
     private String secret = "";
     private Duration connectTimeout = Duration.ofSeconds(2);
     private Duration readTimeout = Duration.ofSeconds(90);
+    /** For the few calls that build something on Closet before answering (guest snapshot preview and publish). */
+    private Duration slowReadTimeout = Duration.ofMinutes(5);
 
     @PostConstruct
     public void validate() {
@@ -34,7 +36,8 @@ public class ClosetIntegrationProperties {
             throw new IllegalStateException("鱼搭集成已启用时，APP_CLOSET_SECRET 至少需要 32 个 UTF-8 字节。");
         }
         if (connectTimeout == null || connectTimeout.isNegative() || connectTimeout.isZero()
-                || readTimeout == null || readTimeout.isNegative() || readTimeout.isZero()) {
+                || readTimeout == null || readTimeout.isNegative() || readTimeout.isZero()
+                || slowReadTimeout == null || slowReadTimeout.isNegative() || slowReadTimeout.isZero()) {
             throw new IllegalStateException("鱼搭集成的连接与读取超时必须大于 0。");
         }
     }
@@ -51,4 +54,6 @@ public class ClosetIntegrationProperties {
     public void setConnectTimeout(Duration connectTimeout) { this.connectTimeout = connectTimeout; }
     public Duration getReadTimeout() { return readTimeout; }
     public void setReadTimeout(Duration readTimeout) { this.readTimeout = readTimeout; }
+    public Duration getSlowReadTimeout() { return slowReadTimeout; }
+    public void setSlowReadTimeout(Duration slowReadTimeout) { this.slowReadTimeout = slowReadTimeout; }
 }

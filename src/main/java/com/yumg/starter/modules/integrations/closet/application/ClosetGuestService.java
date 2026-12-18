@@ -41,10 +41,14 @@ public class ClosetGuestService {
     private static final Pattern DAY = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
     private static final Pattern IP_FILTER = Pattern.compile("[0-9a-fA-F:.]{1,45}");
     private final ClosetManagementClient client;
+    /** Preview and publish build the snapshot on Closet before answering, so they wait longer (app.integrations.closet.slow-read-timeout). */
+    private final ClosetManagementClient slow;
     private final AuditService audit;
     private final ObjectMapper mapper;
-    public ClosetGuestService(ClosetManagementClient client, AuditService audit, ObjectMapper mapper) {
-        this.client = client; this.audit = audit; this.mapper = mapper;
+    public ClosetGuestService(ClosetManagementClient client,
+                              @org.springframework.beans.factory.annotation.Qualifier("closetSlowManagementClient") ClosetManagementClient slow,
+                              AuditService audit, ObjectMapper mapper) {
+        this.client = client; this.slow = slow; this.audit = audit; this.mapper = mapper;
     }
 
     public JsonNode settings() { return client.get(BASE + "/settings", Map.of()); }
@@ -91,7 +95,7 @@ public class ClosetGuestService {
     }
 
     public JsonNode preview() {
-        return audited("GUEST_PREVIEW", "preview", new LinkedHashMap<>(), () -> client.post(BASE + "/preview", Map.of()));
+        return audited("GUEST_PREVIEW", "preview", new LinkedHashMap<>(), () -> slow.post(BASE + "/preview", Map.of()));
     }
 
     public byte[] previewMedia(String draftId, String file) {
@@ -100,7 +104,7 @@ public class ClosetGuestService {
     }
 
     public JsonNode publish() {
-        return audited("GUEST_PUBLISH", "snapshot", new LinkedHashMap<>(), () -> client.post(BASE + "/publish", Map.of()));
+        return audited("GUEST_PUBLISH", "snapshot", new LinkedHashMap<>(), () -> slow.post(BASE + "/publish", Map.of()));
     }
 
     public JsonNode snapshots() { return client.get(BASE + "/snapshots", Map.of()); }

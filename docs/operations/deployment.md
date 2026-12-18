@@ -52,7 +52,9 @@
   does not replace network isolation. The startup log prints a sanitized integration URL,
   never the secret. Set `APP_CLOSET_CONNECT_TIMEOUT` and `APP_CLOSET_READ_TIMEOUT` only
   when the defaults (2s and 90s; 90s because photo pose extraction waits for a vision
-  model) do not fit the deployment. Full route, signature, and
+  model) do not fit the deployment. Guest snapshot preview and publish use
+  `APP_CLOSET_SLOW_READ_TIMEOUT` (default 5m) instead, because Closet builds the snapshot,
+  re-encoding hundreds of pictures, before it answers. Full route, signature, and
   error-mapping details are in [the Fish Closet integration guide](../api/closet-integration.md).
 - Verify `com.github.usefulness:webp-imageio` on every production CPU/OS combination.
   WebP decoding uses bundled JNI/libwebp binaries; CI coverage on one architecture does

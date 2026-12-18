@@ -23,4 +23,12 @@ class ClosetIntegrationPropertiesTest {
         properties.setBaseUrl("http://closet.example");
         assertThatCode(properties::validate).doesNotThrowAnyException();
     }
+    @Test void slowReadTimeoutDefaultsToFiveMinutesAndMustBePositive() {
+        ClosetIntegrationProperties properties = new ClosetIntegrationProperties();
+        properties.setEnabled(true);
+        properties.setSecret("0123456789abcdef0123456789abcdef");
+        org.assertj.core.api.Assertions.assertThat(properties.getSlowReadTimeout()).isEqualTo(java.time.Duration.ofMinutes(5));
+        properties.setSlowReadTimeout(java.time.Duration.ZERO);
+        assertThatThrownBy(properties::validate).isInstanceOf(IllegalStateException.class).hasMessageContaining("超时必须大于 0");
+    }
 }
