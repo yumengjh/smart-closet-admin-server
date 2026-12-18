@@ -20,7 +20,18 @@ public class ClosetIntegrationConfiguration {
     @Bean(name = "closetManagementRestClientBuilder") RestClient.Builder closetManagementRestClientBuilder(ClosetIntegrationProperties properties) {
         return restClientBuilder(properties.getConnectTimeout(), properties.getReadTimeout());
     }
-    @Bean ClosetManagementClient closetManagementClient(
+    // Guest snapshot preview and publish read and re-encode hundreds of pictures on Closet: the first build after a change
+    // can take minutes, far past the ordinary read timeout. Only those calls use this client.
+    @Bean(name = "closetSlowRestClientBuilder") RestClient.Builder closetSlowRestClientBuilder(ClosetIntegrationProperties properties) {
+        Duration slow = properties.getSlowReadTimeout().compareTo(properties.getReadTimeout()) > 0 ? properties.getSlowReadTimeout() : properties.getReadTimeout();
+        return restClientBuilder(properties.getConnectTimeout(), slow);
+    }
+    @Bean(name = "closetSlowManagementClient") ClosetManagementClient closetSlowManagementClient(
+            @org.springframework.beans.factory.annotation.Qualifier("closetSlowRestClientBuilder") RestClient.Builder builder,
+            ClosetIntegrationProperties properties, ClosetRequestSigner signer, ClosetProblemTranslator translator, ObjectMapper mapper) {
+        return new ClosetManagementClient(builder, properties, signer, translator, mapper);
+    }
+    @Bean @org.springframework.context.annotation.Primary ClosetManagementClient closetManagementClient(
             @org.springframework.beans.factory.annotation.Qualifier("closetManagementRestClientBuilder") RestClient.Builder builder,
             ClosetIntegrationProperties properties, ClosetRequestSigner signer, ClosetProblemTranslator translator, ObjectMapper mapper) {
         return new ClosetManagementClient(builder,
