@@ -64,6 +64,10 @@ public class ClosetUserAdministrationController {
     public JsonNode purge(@PathVariable @Pattern(regexp = USERNAME) String username, @Valid @RequestBody ClosetPurgeUserRequest request) {
         return users.purge(username, request.confirm());
     }
+    @PostMapping("/{username}/closing") @PreAuthorize("hasAuthority('closet:user:delete')")
+    public JsonNode close(@PathVariable @Pattern(regexp = USERNAME) String username, @Valid @RequestBody ClosetPurgeUserRequest request) {
+        return users.close(username, request.confirm());
+    }
     @PostMapping @PreAuthorize("hasAuthority('closet:user:write')")
     public ResponseEntity<JsonNode> create(@Valid @RequestBody ClosetCreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(users.create(request, request.username()));

@@ -884,7 +884,8 @@ Actuator health 保持公开以服务容器探针；其余 Actuator 路径统一
 | `POST /users/{username}/password-reset` | `closet:user:reset-password` |
 | `GET /users/{username}/sessions`、`GET /users/{username}/portable-links`、`GET /users/{username}/quota`、`GET /users/{username}/token-budget`、`GET /users/{username}/login-lock`、`GET /users/{username}/events` | `closet:user:read` |
 | `DELETE /users/{username}/sessions`、`DELETE /users/{username}/sessions/{sessionRef}`、`DELETE /users/{username}/portable-links/{linkId}`、`DELETE /users/{username}/login-lock` | `closet:user:write` |
-| `DELETE /users/{username}`（请求体 `{confirm}` 再写一遍用户名；只接受本人已申请注销的账号，不能撤销，审计不记用户名） | `closet:user:delete` |
+| `POST /users/{username}/closing`（请求体 `{confirm}`；代为注销，期满后删除，本人不能取消） | `closet:user:delete` |
+| `DELETE /users/{username}`（请求体 `{confirm}` 再写一遍用户名；只接受已注销的账号，不能撤销，审计不记用户名） | `closet:user:delete` |
 | `PUT /users/{username}/quota`、`PUT /users/{username}/token-budget` | `closet:quota:write` |
 | `GET /registration`、`GET /invites`、`GET /invites/{id}` | `closet:registration:read` |
 | `PUT /registration`、`POST /invites`、`PATCH /invites/{id}`、`DELETE /invites/{id}` | `closet:registration:write` |

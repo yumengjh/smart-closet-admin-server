@@ -791,6 +791,7 @@ class ClosetIntegrationApiTest {
                 new AccountRoute(HttpMethod.PUT, "/eta/RENDER_OOTD/STANDARD", "closet:models:write", "{\"mode\":\"MANUAL\",\"manualSeconds\":42}", "{\"kind\":\"RENDER_OOTD\"}", 200, "CLOSET_ETA_UPDATE"),
                 new AccountRoute(HttpMethod.POST, "/eta/recompute", "closet:models:write", null, "{\"items\":[]}", 200, "CLOSET_ETA_RECOMPUTE"),
                 new AccountRoute(HttpMethod.POST, "/eta/recompute", "closet:models:write", "{\"kind\":\"REALTIME_START\",\"tier\":\"PREMIUM\"}", "{\"items\":[]}", 200, "CLOSET_ETA_RECOMPUTE"),
+                new AccountRoute(HttpMethod.POST, "/users/alice/closing", "closet:user:delete", "{\"confirm\":\"alice\"}", "{\"username\":\"alice\",\"purgeAtMs\":1799246973591,\"revokedSessions\":1}", 200, "CLOSET_USER_CLOSED"),
                 new AccountRoute(HttpMethod.PATCH, "/users/alice/profile", "closet:user:write", "{\"displayName\":\"\"}", "{\"username\":\"alice\",\"displayName\":null}", 200, "CLOSET_USER_PROFILE_UPDATED"),
                 new AccountRoute(HttpMethod.DELETE, "/users/alice/sessions/0123456789abcdef", "closet:user:write", null, null, 204, "CLOSET_USER_SESSION_REVOKED"),
                 new AccountRoute(HttpMethod.GET, "/users/alice/login-lock", "closet:user:read", null, "{\"locked\":true,\"recentFailures\":5,\"retryAfterSeconds\":812}", 200, null),
@@ -817,7 +818,7 @@ class ClosetIntegrationApiTest {
         if (route.action() != null) {
             var readOnly = request(route.method(), "/api/v1/closet" + route.path()).contentType(MediaType.APPLICATION_JSON);
             if (route.body() != null) readOnly.content(route.body());
-            mvc.perform(readOnly.with(jwtAs(route.permission().replace(":write", ":read")))).andExpect(status().isForbidden());
+            mvc.perform(readOnly.with(jwtAs(route.permission().replace(":write", ":read").replace(":delete", ":write")))).andExpect(status().isForbidden());
         }
         var expected = server.expect(requestTo(route.upstream())).andExpect(method(route.method())).andExpect(ClosetIntegrationApiTest::capture);
         if (route.body() != null) expected.andExpect(content().json(route.body()));
