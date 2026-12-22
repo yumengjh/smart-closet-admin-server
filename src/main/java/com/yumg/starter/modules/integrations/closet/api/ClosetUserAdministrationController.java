@@ -6,6 +6,7 @@ import com.yumg.starter.modules.integrations.closet.api.dto.ClosetProfileRequest
 import com.yumg.starter.common.api.PageResponse;
 import com.yumg.starter.modules.integrations.closet.api.dto.ClosetCreateUserRequest;
 import com.yumg.starter.modules.integrations.closet.api.dto.ClosetPasswordResetRequest;
+import com.yumg.starter.modules.integrations.closet.api.dto.ClosetPurgeUserRequest;
 import com.yumg.starter.modules.integrations.closet.api.dto.ClosetQuotaRequest;
 import com.yumg.starter.modules.integrations.closet.api.dto.ClosetRoleRequest;
 import com.yumg.starter.modules.integrations.closet.api.dto.ClosetStatusRequest;
@@ -59,6 +60,10 @@ public class ClosetUserAdministrationController {
     }
     @GetMapping("/{username}") @PreAuthorize("hasAuthority('closet:user:read')")
     public JsonNode detail(@PathVariable @Pattern(regexp = USERNAME) String username) { return users.detail(username); }
+    @DeleteMapping("/{username}") @PreAuthorize("hasAuthority('closet:user:delete')")
+    public JsonNode purge(@PathVariable @Pattern(regexp = USERNAME) String username, @Valid @RequestBody ClosetPurgeUserRequest request) {
+        return users.purge(username, request.confirm());
+    }
     @PostMapping @PreAuthorize("hasAuthority('closet:user:write')")
     public ResponseEntity<JsonNode> create(@Valid @RequestBody ClosetCreateUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(users.create(request, request.username()));

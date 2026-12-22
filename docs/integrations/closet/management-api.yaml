@@ -1,11 +1,11 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: 03f88d0b6bcd1c031cf024e549c4513651bf5079
-# source-sha256: dd6a266823ecd061b4dc61cfd4fb48976d9f5cd588207222772faf5873f652c4
+# source-commit: 71b8992c0696b7c881a642882a249a12bfd16a98
+# source-sha256: c434fad3ddf1cd9db7037d5ac1bb135c224027071cd829dd1264d6d50afe0621
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
   title: Smart Closet Management API
-  version: 1.20.0
+  version: 1.21.0
   description: |
     鱼搭中立管理接口。默认关闭（`closet.management.enabled=false`），开启后供任意宿主平台以服务身份调用。
     设计说明见 `docs/design/2026-10-07-管理平台接入与可插拔管理接口设计.md`；1.1（运维、KPI、大屏与数据出口、模板审核）见
@@ -721,6 +721,36 @@ paths:
               schema: { $ref: '#/components/schemas/UserDetail' }
         '401': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [users]
+      operationId: purgeUser
+      description: |
+        立即永久删除一个用户本人已申请注销的账号，不等 `purgeAtMs`（1.21）。不能撤销。仍有任务在跑时返回 `WAITING`，之后每小时重试。
+        图片在后台删除，进度见 `/ops/file-deletions`。操作日志不记用户名。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [confirm]
+              properties:
+                confirm: { type: string, description: 再写一遍用户名 }
+      responses:
+        '200':
+          description: 已删除或等待中
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [state]
+                properties:
+                  state: { type: string, enum: [PURGED, WAITING] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
   /users/{username}/status:
     parameters: [ { $ref: '#/components/parameters/Username' } ]
     patch:
@@ -1532,6 +1562,24 @@ paths:
               schema: { $ref: '#/components/schemas/OpsMail' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+  /ops/file-deletions:
+    get:
+      tags: [ops]
+      operationId: opsFileDeletions
+      description: 等待删除的存储文件（回收站与注销账号，1.21）。只有数量，不含路径与用户。
+      responses:
+        '200':
+          description: 待删文件统计
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [pending, failing, oldestCreatedAtMs]
+                properties:
+                  pending: { type: integer }
+                  failing: { type: integer, description: 已失败至少 5 次、仍在重试 }
+                  oldestCreatedAtMs: { type: [integer, 'null'], format: int64 }
+        '401': { $ref: '#/components/responses/Problem' }
   /ops/monitor:
     get:
       tags: [ops]
@@ -2128,7 +2176,7 @@ paths:
     get:
       tags: [billing]
       operationId: listBillingOrders
-      description: '订单，新的在前；用户只以 userKey 出现。'
+      description: '订单，新的在前；用户只以 userKey 出现，已删除账号的订单为 `deleted-` 开头的随机编号（1.21）。'
       parameters:
         - { name: status, in: query, required: false, schema: { type: string, enum: [CREATED, PAID, FULFILLED, CLOSED, FAILED, DISPUTED] } }
         - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
@@ -2187,7 +2235,7 @@ paths:
     get:
       tags: [billing]
       operationId: listRedemptionCodes
-      description: 只返回遮罩码、状态与兑换人 userKey，明文码无法找回。
+      description: 只返回遮罩码、状态与兑换人 userKey，明文码无法找回。兑换人的账号已删除时为 `deleted-` 开头的随机编号（1.21）。
       responses:
         '200': { description: '码', content: { application/json: { schema: { type: array, items: { type: object } } } } }
         '401': { $ref: '#/components/responses/Problem' }
@@ -4893,6 +4941,8 @@ components:
         deactivatedAtMs: { type: [integer, 'null'], format: int64, description: '用户自助注销时间；重新启用后清空' }
         emailBound: { type: boolean, description: '是否绑定了验证过的邮箱（#296）；不返回邮箱全文' }
         emailMasked: { type: [string, 'null'], description: '打码邮箱，如 y***@qq.com；未绑定为 null' }
+        avatar: { type: string, description: '内置头像的 key（1.21），如 twin；图由各前端自带，遇到不认识的 key 显示昵称首字' }
+        purgeAtMs: { type: [integer, 'null'], format: int64, description: '注销中的账号将在这个时间永久删除（1.21）；未注销，或 1.21 之前注销且保留数据的账号为 null' }
     UserPage:
       type: object
       required: [items, total, page, size]
@@ -4932,6 +4982,8 @@ components:
         deactivatedAtMs: { type: [integer, 'null'], format: int64, description: '用户自助注销时间；重新启用后清空' }
         emailBound: { type: boolean, description: '是否绑定了验证过的邮箱（#296）；不返回邮箱全文' }
         emailMasked: { type: [string, 'null'], description: '打码邮箱，如 y***@qq.com；未绑定为 null' }
+        avatar: { type: string, description: '内置头像的 key（1.21），如 twin；图由各前端自带，遇到不认识的 key 显示昵称首字' }
+        purgeAtMs: { type: [integer, 'null'], format: int64, description: '注销中的账号将在这个时间永久删除（1.21）；未注销，或 1.21 之前注销且保留数据的账号为 null' }
     CreateUserRequest:
       type: object
       additionalProperties: false
