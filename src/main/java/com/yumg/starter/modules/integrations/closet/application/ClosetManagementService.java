@@ -27,6 +27,7 @@ public class ClosetManagementService {
             Map.entry("/ops/assistant-token-budget", Set.of()),
             Map.entry("/ops/mail", Set.of("days")),
             Map.entry("/ops/monitor", Set.of()),
+            Map.entry("/ops/file-deletions", Set.of()),
             Map.entry("/security-audit", Set.of("from", "to", "username", "category", "type", "page", "size")),
             Map.entry("/security-audit/integrity", Set.of()),
             Map.entry("/ops/tasks", Set.of("status", "kind", "page", "size")),

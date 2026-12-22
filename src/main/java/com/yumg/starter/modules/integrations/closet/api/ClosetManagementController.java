@@ -31,6 +31,8 @@ public class ClosetManagementController {
     public JsonNode status(@RequestParam MultiValueMap<String, String> query) { return management.get("/ops/status", query); }
     @GetMapping("/ops/mail") @PreAuthorize("hasAuthority('closet:ops:read')")
     public JsonNode mail(@RequestParam MultiValueMap<String, String> query) { return management.get("/ops/mail", query); }
+    @GetMapping("/ops/file-deletions") @PreAuthorize("hasAuthority('closet:ops:read')")
+    public JsonNode fileDeletions(@RequestParam MultiValueMap<String, String> query) { return management.get("/ops/file-deletions", query); }
     @GetMapping("/ops/monitor") @PreAuthorize("hasAuthority('closet:ops:read')")
     public JsonNode monitor(@RequestParam MultiValueMap<String, String> query) { return management.get("/ops/monitor", query); }
     @GetMapping("/ops/assistant-token-budget") @PreAuthorize("hasAuthority('closet:ops:read')")

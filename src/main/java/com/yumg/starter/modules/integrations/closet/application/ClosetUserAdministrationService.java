@@ -70,6 +70,11 @@ public class ClosetUserAdministrationService {
         return audited(enabled ? "CLOSET_USER_ENABLED" : "CLOSET_USER_DISABLED", username,
                 Map.of("username", username, "enabled", enabled), () -> client.patch("/users/" + segment(username) + "/status", Map.of("enabled", enabled)));
     }
+    /** Permanent. The audit record says that an account was deleted and by whom, but not which one: its data is meant to be gone. */
+    public JsonNode purge(String username, String confirm) {
+        String path = "/users/" + segment(username);
+        return audited("CLOSET_USER_PURGED", "deleted", Map.of(), () -> client.delete(path, Map.of("confirm", confirm)));
+    }
     public JsonNode role(String username, String role) {
         return audited("CLOSET_USER_ROLE_CHANGED", username, Map.of("username", username, "role", role),
                 () -> client.patch("/users/" + segment(username) + "/role", Map.of("role", role)));

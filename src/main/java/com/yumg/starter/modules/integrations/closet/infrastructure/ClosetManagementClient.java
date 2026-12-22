@@ -78,6 +78,8 @@ public class ClosetManagementClient {
         catch (ResourceAccessException exception) { throw translator.translate(exception); }
     }
 
+    /** DELETE with a JSON body, for deletions that must be confirmed. */
+    public JsonNode delete(String path, Object body) { return exchange(HttpMethod.DELETE, path, Map.of(), body); }
     public JsonNode deleteWithResponse(String path) {
         URI uri = uri(path, Map.of());
         try {

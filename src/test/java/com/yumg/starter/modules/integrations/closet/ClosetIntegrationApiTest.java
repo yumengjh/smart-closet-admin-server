@@ -86,7 +86,7 @@ class ClosetIntegrationApiTest {
         assertThat(menus.findByCode("closet-insights")).isPresent();
         assertThat(roles.findAllWithPermissions().stream().filter(role -> role.getCode().equals("SUPER_ADMIN"))
                 .findFirst().orElseThrow().getPermissions()).extracting(permission -> permission.getCode())
-                .contains("closet:user:read", "closet:user:write", "closet:user:reset-password",
+                .contains("closet:user:read", "closet:user:write", "closet:user:delete", "closet:user:reset-password",
                         "closet:quota:write", "closet:insights:read");
         var eta = menus.findByCode("closet-eta").orElseThrow();
         assertThat(eta.getRoutePath()).isEqualTo("/closet/eta");
@@ -772,6 +772,19 @@ class ClosetIntegrationApiTest {
         }
         @Override public String toString() { return method + " " + path; }
     }
+    @Test void purgingAnAccountNeedsItsOwnPermissionAndLeavesNoNameInTheAudit() throws Exception {
+        String path = "/api/v1/closet/users/purge-me", body = "{\"confirm\":\"purge-me\"}";
+        mvc.perform(request(HttpMethod.DELETE, path).with(jwtAs("closet:user:write")).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(request(HttpMethod.DELETE, path).with(jwtAs("closet:user:delete")).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+        server.expect(requestTo("http://closet.test/api/manage/v1/users/purge-me")).andExpect(method(HttpMethod.DELETE)).andExpect(content().json(body))
+                .andRespond(withSuccess("{\"state\":\"WAITING\"}", MediaType.APPLICATION_JSON));
+        mvc.perform(request(HttpMethod.DELETE, path).with(jwtAs("closet:user:delete")).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.state").value("WAITING"));
+        assertThat(auditEvents.findAll().stream().filter(event -> "CLOSET_USER_PURGED".equals(event.getAction()))).isNotEmpty()
+                .allSatisfy(event -> assertThat(event.getTargetId() + event.getMetadata()).doesNotContain("purge-me"));
+        server.verify();
+    }
+
     static java.util.stream.Stream<AccountRoute> accountRoutes() {
         return java.util.stream.Stream.of(
                 new AccountRoute(HttpMethod.GET, "/eta", "closet:models:read", null, "{\"items\":[]}", 200, null),
