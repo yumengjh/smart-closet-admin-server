@@ -70,6 +70,11 @@ public class ClosetUserAdministrationService {
         return audited(enabled ? "CLOSET_USER_ENABLED" : "CLOSET_USER_DISABLED", username,
                 Map.of("username", username, "enabled", enabled), () -> client.patch("/users/" + segment(username) + "/status", Map.of("enabled", enabled)));
     }
+    /** Closes an account on behalf of its owner. It is deleted after the waiting period; enabling it before then undoes this. */
+    public JsonNode close(String username, String confirm) {
+        return audited("CLOSET_USER_CLOSED", username, Map.of("username", username),
+                () -> client.post("/users/" + segment(username) + "/closing", Map.of("confirm", confirm)));
+    }
     /** Permanent. The audit record says that an account was deleted and by whom, but not which one: its data is meant to be gone. */
     public JsonNode purge(String username, String confirm) {
         String path = "/users/" + segment(username);
