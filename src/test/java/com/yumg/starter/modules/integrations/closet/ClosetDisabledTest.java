@@ -64,13 +64,29 @@ class ClosetDisabledTest {
                 .andExpect(status().isNotFound());
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "GET, /plays/categories", "POST, /plays/categories", "PATCH, /plays/categories/hair", "DELETE, /plays/categories/hair",
+            "GET, /plays", "POST, /plays", "POST, /plays/batch", "GET, /plays/stats",
+            "PATCH, /plays/11111111-2222-3333-4444-555555555555", "DELETE, /plays/11111111-2222-3333-4444-555555555555",
+            "GET, /plays/11111111-2222-3333-4444-555555555555/cover", "PUT, /plays/11111111-2222-3333-4444-555555555555/cover",
+            "DELETE, /plays/11111111-2222-3333-4444-555555555555/cover"})
+    void disabledPlayRoutesDoNotExist(String method, String path) throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        mvc.perform(request(HttpMethod.valueOf(method), "/api/v1/closet" + path)
+                        .with(jwt().authorities(() -> "closet:plays:read", () -> "closet:plays:write"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isNotFound());
+    }
+
     @Test void disabledIntegrationRegistersNoControllersServicesOrSeeders() {
         Class<?>[] gated = { ClosetShowcaseController.class, ClosetShowcaseService.class,
                 com.yumg.starter.modules.integrations.closet.infrastructure.ClosetShowcaseMultipartConfiguration.class, ClosetUserAdministrationController.class, ClosetInsightController.class,
                 ClosetRegistrationController.class, ClosetRegistrationService.class, ClosetManagementController.class, ClosetUserAdministrationService.class, ClosetInsightService.class,
                 ClosetManagementService.class, ClosetPermissionBootstrap.class, ClosetNavigationBootstrap.class,
                 ClosetBillingController.class, ClosetBillingService.class, ClosetTryOnController.class, ClosetTryOnService.class, ClosetIntegrationConfiguration.class,
-                ClosetLookController.class, ClosetPoseController.class, ClosetTryContentService.class };
+                ClosetLookController.class, ClosetPoseController.class, ClosetTryContentService.class,
+                ClosetPlayController.class };
         new ApplicationContextRunner().withUserConfiguration(gated).run(context -> {
             assertThat(context).hasNotFailed();
             for (Class<?> type : gated) assertThat(context).doesNotHaveBean(type);

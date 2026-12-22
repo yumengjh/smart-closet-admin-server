@@ -899,6 +899,8 @@ Actuator health 保持公开以服务容器探针；其余 Actuator 路径统一
 | `POST /samples`（multipart）、`PUT /samples/{id}`、`POST /samples/{id}/extract`、`POST /samples/{id}/review`、`POST /samples/{id}/template-draft`、`DELETE /samples/{id}` | `closet:samples:write` |
 | `GET /style-terms/pending` | `closet:styleterms:read` |
 | `POST /style-terms/pending/approve`、`POST /style-terms/pending/reject`、`POST /style-terms/pending/batch` | `closet:styleterms:write` |
+| `GET /plays`、`GET /plays/categories`、`GET /plays/{id}/cover`、`GET /plays/stats` | `closet:plays:read` |
+| `POST /plays`、`PATCH /plays/{id}`、`DELETE /plays/{id}`、`POST /plays/batch`、`PUT /plays/{id}/cover`、`DELETE /plays/{id}/cover`、`POST /plays/categories`、`PATCH /plays/categories/{key}`、`DELETE /plays/categories/{key}` | `closet:plays:write` |
 
 所有分页对外使用 0-based `PageResponse`（`items/page/size/totalElements/totalPages`），转发上游时页码加 1，返回时减 1；默认 page=0、size=20，size 范围 1–100。用户、邀请码、账号事件、安全审计列表拒绝白名单以外和重复的查询参数。
 
