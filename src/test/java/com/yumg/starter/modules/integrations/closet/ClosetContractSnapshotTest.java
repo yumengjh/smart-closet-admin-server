@@ -93,7 +93,7 @@ class ClosetContractSnapshotTest {
             "POST /users/{username}/password-reset",
             "GET /users/{username}/sessions", "DELETE /users/{username}/sessions",
             "DELETE /users/{username}/sessions/{sessionRef}",
-            "DELETE /users/{username}",
+            "DELETE /users/{username}", "POST /users/{username}/closing",
             "GET /users/{username}/login-lock", "DELETE /users/{username}/login-lock",
             "GET /users/{username}/events",
             "GET /users/{username}/portable-links", "DELETE /users/{username}/portable-links/{linkId}",
