@@ -26,7 +26,8 @@ public final class ClosetTryOnRequests {
             @NotNull @Min(0) @Max(3600L) Integer accountGuardPoints,
             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean premiumEnabled,
             @JsonInclude(JsonInclude.Include.NON_NULL) @Min(0) @Max(86400) Integer premiumDailySeconds,
-            @JsonInclude(JsonInclude.Include.NON_NULL) @Min(10) @Max(3600) Integer premiumSessionSeconds) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Min(10) @Max(3600) Integer premiumSessionSeconds,
+            @JsonInclude(JsonInclude.Include.NON_NULL) @Pattern(regexp = "^(x2\\.1|x2\\.2|x2\\.2-flash)$") String standardModel) {
         @AssertTrue(message = "首帧等待时间不能超过启动总时限") @JsonIgnore
         public boolean isFirstFrameWithinStartup() {
             return firstFrameSeconds == null || startupSeconds == null || firstFrameSeconds <= startupSeconds;
