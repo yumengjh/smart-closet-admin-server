@@ -71,7 +71,7 @@ public class ClosetProblemTranslator {
             if (mapped == ApiErrorCode.CLOSET_SERVICE_UNAVAILABLE) return ApiException.closetServiceUnavailable();
             return ApiException.fromUpstream(mapped, detail, List.of());
         }
-        if (code.startsWith("LOOK_") || code.startsWith("POSE_") || code.startsWith("CATEGORY_")) {
+        if (code.startsWith("LOOK_") || code.startsWith("PLAY_") || code.startsWith("POSE_") || code.startsWith("CATEGORY_")) {
             // Administrators fix rejected poses from the hits; each hit becomes {field: kind, message: "term：reason"}.
             if (status.value() == 422 && code.startsWith("POSE_"))
                 return ApiException.fromUpstream(ApiErrorCode.CLOSET_POSE_REJECTED, detail, hits(problem.path("hits")));

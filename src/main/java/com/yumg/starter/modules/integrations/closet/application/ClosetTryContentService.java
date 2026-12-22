@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Proxies the live try-on content managed by Fish Closet: curated looks with their categories, and pose presets
- * with the sensitive-check switches. Image bytes only pass through memory; audits record action, target and
+ * Proxies the live try-on content managed by Fish Closet: curated looks and mirror plays with their categories,
+ * and pose presets with the sensitive-check switches. Image bytes only pass through memory; audits record action, target and
  * result, never request bodies, image bytes or upstream responses.
  */
 @Service
@@ -24,10 +24,13 @@ public class ClosetTryContentService {
     public static final String CATEGORIES = "/looks/categories";
     public static final String POSES = "/poses";
     public static final String TERMS = "/poses/sensitive-terms";
+    public static final String PLAYS = "/plays";
+    public static final String PLAY_CATEGORIES = "/plays/categories";
     /** Same original-image ceiling as Fish Closet (20 MiB). */
     public static final int IMAGE_LIMIT = 20 * 1024 * 1024;
     public static final String LOOK = "ClosetLook";
     public static final String POSE = "ClosetPose";
+    public static final String PLAY = "ClosetPlay";
     private final ClosetManagementClient client;
     private final AuditService audit;
 
@@ -71,6 +74,11 @@ public class ClosetTryContentService {
 
     public void delete(String resource, String event, String target, String path) {
         write(resource, event, target, null, () -> { client.delete(path); return null; });
+    }
+
+    /** A delete whose upstream answer is the changed resource. */
+    public JsonNode deleteWithResponse(String resource, String event, String target, String path) {
+        return write(resource, event, target, null, () -> client.deleteWithResponse(path));
     }
 
     public JsonNode putImage(String resource, String event, String target, String path, byte[] bytes, MediaType type) {

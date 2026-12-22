@@ -58,6 +58,16 @@
 - 敏感检查开关的修改在网关审计里记录这次提交的六个布尔值与 revision。
 - 敏感词表（鱼搭设计 5.3）：`GET /poses/sensitive-terms`（`kind`、`enabled`、`q`，不分页，`no-store`）、`POST /poses/sensitive-terms`（`{term,kind,reason}` 都必填，词最多 20 字、理由最多 60 字）、`PATCH /poses/sensitive-terms/{id}`（`{term?,kind?,reason?,enabled?}`）、`DELETE /poses/sensitive-terms/{id}`（物理删除，SEED 词也可删，立即生效）。读用 `closet:poses:read`，写用 `closet:poses:write`；`id` 必须是 UUID。重复词 409、不存在 404 原样透传为 `CONFLICT` / `NOT_FOUND`。审计只记类型和 id，不记词本身。
 
+## 试穿内容：镜头玩法
+
+设计见鱼搭仓库 `docs/design/2026-12-22-镜头玩法：独立页面与后台管理设计.md` 第七节。菜单编码 / 组件键 `closet-plays`，路由 `/closet/plays`，菜单权限 `closet:plays:read`，位于“精选整套”之后。
+
+网关路径为 `/api/v1/closet` 加上游路径，一一代理 `/plays/categories*`、`/plays*`、`/plays/stats`。读要 `closet:plays:read`，写要 `closet:plays:write`。
+
+- 列表分页同整套：网关 `page` 从 0 开始，转发时加 1；`size` 1–100，默认 48。统计 `days` 1–90，默认 30。
+- `PUT /plays/{id}/cover` 为原始图片字节（JPEG / PNG / WebP，上限 20 MiB）；`DELETE /plays/{id}/cover` 返回 200 和上游的玩法对象。
+- 审计动作为 `CLOSET_PLAY_*`，不记提示词与请求体。
+
 ## 版本入口
 
 鱼搭后端版本在“运行监控”中显示包版本 `app.version`、发版版本 `app.buildVersion` 与提交号 `app.commit`。没有 CI 构建信息时显示源服务给出的 `dev/unknown` 或“未提供”。管理后端自己的版本在启动日志 `Version` 或受权限保护的 `/actuator/info` 构建信息中，默认来自 `pom.xml` 的 `revision`，CI 可在构建时覆盖。两者不混为同一个版本。

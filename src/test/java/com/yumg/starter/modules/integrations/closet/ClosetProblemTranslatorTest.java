@@ -66,6 +66,21 @@ class ClosetProblemTranslatorTest {
         assertThat(unavailable.error()).isEqualTo(ApiErrorCode.CLOSET_SERVICE_UNAVAILABLE);
         assertThat(unavailable.getMessage()).doesNotContain("provider secret");
     }
+    @Test void mirrorPlayFailuresKeepTheirStatusAndSentence() {
+        assertThat(translator.translate(error(HttpStatus.NOT_FOUND, "{\"code\":\"PLAY_NOT_FOUND\"}")).error())
+                .isEqualTo(ApiErrorCode.NOT_FOUND);
+        assertThat(translator.translate(error(HttpStatus.NOT_FOUND, "{\"code\":\"PLAY_CATEGORY_NOT_FOUND\"}")).error())
+                .isEqualTo(ApiErrorCode.NOT_FOUND);
+        assertThat(translator.translate(error(HttpStatus.PAYLOAD_TOO_LARGE, "{\"code\":\"PLAY_COVER_TOO_LARGE\"}")).error())
+                .isEqualTo(ApiErrorCode.CLOSET_REQUEST_TOO_LARGE);
+        assertThat(translator.translate(error(HttpStatus.BAD_REQUEST, "{\"code\":\"PLAY_INVALID\"}")).error())
+                .isEqualTo(ApiErrorCode.INVALID_PARAMETER);
+        for (String code : new String[] {"PLAY_CATEGORY_EXISTS", "PLAY_CATEGORY_NOT_EMPTY"}) {
+            var conflict = translator.translate(error(HttpStatus.CONFLICT, "{\"code\":\"" + code + "\",\"detail\":\"分类冲突\"}"));
+            assertThat(conflict.error()).isEqualTo(ApiErrorCode.CONFLICT);
+            assertThat(conflict.getMessage()).isEqualTo("分类冲突");
+        }
+    }
     private static RestClientResponseException error(HttpStatus status, String body) {
         return new RestClientResponseException("upstream", status, status.getReasonPhrase(), HttpHeaders.EMPTY,
                 body.getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8);

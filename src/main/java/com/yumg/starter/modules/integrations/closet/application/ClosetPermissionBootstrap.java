@@ -24,6 +24,8 @@ public class ClosetPermissionBootstrap implements ApplicationRunner {
             new PermissionSeed("closet:onboarding:write", "上传、更换和移除引导封面"),
             new PermissionSeed("closet:looks:read", "查看精选整套与分类"),
             new PermissionSeed("closet:looks:write", "管理精选整套分类，上传、拼图、编辑、上架、下架和移除精选整套"),
+            new PermissionSeed("closet:plays:read", "查看镜头玩法、分类与用量"),
+            new PermissionSeed("closet:plays:write", "管理镜头玩法分类、提示词、封面、排序与上下架"),
             new PermissionSeed("closet:poses:read", "查看预设动作与敏感检查开关，预览文字检查"),
             new PermissionSeed("closet:poses:write", "新增、编辑、上架、下架和移除预设动作，从照片提取动作，修改敏感检查开关"),
             new PermissionSeed("closet:showcase:read", "查看官方素材"),

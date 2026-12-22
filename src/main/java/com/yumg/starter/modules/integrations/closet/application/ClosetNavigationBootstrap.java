@@ -62,6 +62,7 @@ public class ClosetNavigationBootstrap implements ApplicationRunner {
                 null, "closet-try-content", "试穿内容", "/try-content", null, "ri/vidicon-line", 157,
                 NavigationMenuType.DIRECTORY, null, true, true, false, true)));
         seed(tryContent, "closet-looks", "精选整套", "/closet/looks", "closet-looks", "ri/gallery-line", 10, "closet:looks:read");
+        seed(tryContent, "closet-plays", "镜头玩法", "/closet/plays", "closet-plays", "ri/magic-line", 15, "closet:plays:read");
         seed(tryContent, "closet-poses", "动作管理", "/closet/poses", "closet-poses", "ri/user-3-line", 20, "closet:poses:read");
         NavigationMenu billing = menus.findByCode("closet-billing").orElseGet(() -> menus.save(new NavigationMenu(
                 null, "closet-billing", "收费管理", "/billing", null, "ri/money-cny-circle-line", 160,
