@@ -1,6 +1,6 @@
 # 鱼搭管理接口契约快照，请勿手改。契约源：yumengjh/smart-closet-server docs/reference/management-api.yaml
-# source-commit: 76c900278a42b9c94378062c7d492bea47a48650
-# source-sha256: 4b4425e1038a45bb2bacc8a878c6b6c398c6922f61484144a2a91fb6de8b94ce
+# source-commit: 75cdb0d0ff07d452289a548fd1821c908533b794
+# source-sha256: a85d668f453e496a09b0b02e9efb24ed13234e6249ab6b014ff9dcc87d8a4057
 # 更新方式：scripts/sync-closet-contract.sh [鱼搭仓库路径]
 openapi: 3.1.0
 info:
@@ -736,7 +736,7 @@ paths:
               additionalProperties: false
               required: [confirm]
               properties:
-                confirm: { type: string, description: 再写一遍用户名 }
+                confirm: { type: string, description: '再写一遍用户名' }
       responses:
         '200':
           description: 已删除或等待中
@@ -769,7 +769,7 @@ paths:
               additionalProperties: false
               required: [confirm]
               properties:
-                confirm: { type: string, description: 再写一遍用户名 }
+                confirm: { type: string, description: '再写一遍用户名' }
       responses:
         '200':
           description: 已注销，等待删除
@@ -1612,7 +1612,7 @@ paths:
                 required: [pending, failing, oldestCreatedAtMs]
                 properties:
                   pending: { type: integer }
-                  failing: { type: integer, description: 已失败至少 5 次、仍在重试 }
+                  failing: { type: integer, description: '已失败至少 5 次、仍在重试' }
                   oldestCreatedAtMs: { type: [integer, 'null'], format: int64 }
         '401': { $ref: '#/components/responses/Problem' }
   /ops/monitor:
